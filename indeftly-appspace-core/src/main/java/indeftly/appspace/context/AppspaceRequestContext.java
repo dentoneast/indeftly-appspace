@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.context;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -6,9 +6,9 @@ import java.util.UUID;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 
-import indeftly.appspace.AdminAppspaceSelection;
-import indeftly.appspace.AdminAppspaceSelection.Selected;
-import indeftly.appspace.BearerTokenFilter;
+import indeftly.appspace.admin.AdminAppspaceSelection;
+import indeftly.appspace.admin.AdminAppspaceSelection.Selected;
+import indeftly.appspace.filter.BearerTokenFilter;
 
 /**
  * Reads the appspace of the current work. Set only after the bearer token is verified and the access gate grants it.

@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.access;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -6,11 +6,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
-import indeftly.appspace.AppspaceAccessStore.AuditEntry;
-import indeftly.appspace.AppspaceAccessStore.Outcome;
+import indeftly.appspace.access.AppspaceAccessStore.AuditEntry;
+import indeftly.appspace.access.AppspaceAccessStore.Outcome;
 
 /**
  * Decides whether a verified user may send a request for an appspace, and records every decision.
@@ -29,19 +26,17 @@ import indeftly.appspace.AppspaceAccessStore.Outcome;
  * Every outcome writes an audit row first. If the audit write fails, the exception propagates and the caller
  * refuses the request (fail closed).
  */
-@Component
-class AppspaceAccessGate {
+public class AppspaceAccessGate {
 
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
 
     /** The result of a decision. {@code reason} is for the audit log, not for the client. */
-    record Verdict(boolean granted, String reason, String appspaceStatus) {}
+    public record Verdict(boolean granted, String reason, String appspaceStatus) {}
 
     private final AppspaceAccessStore store;
     private final Clock clock;
 
-    @Autowired
-    AppspaceAccessGate(final AppspaceAccessStore store) {
+    public AppspaceAccessGate(final AppspaceAccessStore store) {
         this(store, Clock.systemUTC());
     }
 
@@ -57,7 +52,7 @@ class AppspaceAccessGate {
      * @param path          the request path, for the audit row
      * @param clientAddress the remote address, for the audit row
      */
-    Verdict decide(final String username, final UUID appspaceId, final String method, final String path,
+    public Verdict decide(final String username, final UUID appspaceId, final String method, final String path,
             final String clientAddress) {
         var verdict = evaluate(username, appspaceId, isWrite(method, path));
         store.record(new AuditEntry(
@@ -74,7 +69,7 @@ class AppspaceAccessGate {
     /**
      * Records a request that carries no verified identity (missing or invalid token). Nothing is granted.
      */
-    Verdict refuseUnidentified(final String reason, final String path, final String clientAddress) {
+    public Verdict refuseUnidentified(final String reason, final String path, final String clientAddress) {
         store.record(new AuditEntry(null, null, path, Outcome.REFUSED, reason, null, clientAddress));
         return new Verdict(false, reason, null);
     }

@@ -1,6 +1,6 @@
 # Appspace core extraction plan
 
-Status: **Phase 0 and Phase 1 done.** Phases 2 to 5 not started. Date: 14 Dec 2026.
+Status: **Phase 0, Phase 1 and Phase 2 done.** Phases 3 to 5 not started. Date: 14 Dec 2026.
 Goal: move the appspace and bearer-auth code into shared library projects so other applications can use it.
 
 Phase 1 created the three modules in `/home/dentoneast/Development/projects/indeftly/indeftly-appspace/`, with the
@@ -83,6 +83,7 @@ An application that uses neither Causeway nor EclipseLink needs only the core mo
 | 5 | Database ownership: the library ships the SQL as versioned, documented resources. Each application applies it through its own Flyway. Applications sharing a database must run the same `appspaces_control` version. | Decided 14 Dec 2026 (Phase 0) |
 | 6 | Location and build: groupId `indeftly-appspace`; artifactId equals the project name (`indeftly-appspace-core`, `indeftly-appspace-causeway-core`, `indeftly-appspace-eclipselink-core`). Location `/home/dentoneast/Development/projects/indeftly/<artifactId>`, each with its own parent POM and structure modelled on `fsl-tally-core`. | Decided 14 Dec 2026 (Phase 0) |
 | 7 | Classes in `APP_SPECIFIC_APPSPACE_CODE.md` section 8, item 1: `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and `AdminAppspaceFilter` move to core, because they use only core types (Spring Web and servlet are in core's allowed set). `GraphQlVerifiedUserInterceptor` stays in the webapp, because it needs spring-graphql, which core does not allow. This overrides the 2.3 bullet. | Decided 14 Dec 2026 (Phase 0) |
+| 8 | Core sub-packages: `auth` (`BearerTokenVerifier`), `filter` (servlet filters), `access` (gate, store, JDBC store), `admin` (`AdminAppspaceSelection`), `job` (`AppspaceJobRunner`, `JobInteraction`), `context` (`AppspaceRequestContext`). `AppspaceAutoConfiguration` stays at `indeftly.appspace`. | Decided 14 Dec 2026 (Phase 2) |
 
 ## 4. Migration order
 
@@ -126,6 +127,17 @@ has a hard-coded profile name.
 - Add core auto-configuration and simplify the webapp component scan.
 
 Gate: webapp suite passes with 109 tests, and there is no behaviour change.
+
+Core sub-packages (decision 8): `auth`, `filter`, `access`, `admin`, `job`, `context`, with `AppspaceAutoConfiguration`
+at the root. Done with `package-info.java` summaries. Core 69 tests and webapp 40 tests pass after the regrouping.
+
+Done (14 Dec 2026): the webapp depends on `indeftly-appspace-core` (1.0.0-SNAPSHOT). The moved main classes and tests
+are deleted from `causeway-app-simplemultitenancy/webapp`, and imports point at `indeftly.appspace`. Core is
+auto-configured by `AppspaceAutoConfiguration`, with `@ConditionalOnMissingBean` on each bean. The webapp component
+scan needed no change, because the moved classes are no longer in `domainapp.webapp`. Two bridge tests stay in the webapp.
+Counts: core 69 plus webapp 40 (38 webapp tests plus 2 bridge tests) = 109, all passing. Changes are uncommitted on branch
+`extract-core`. Not verified in this phase: starting the application context against a database (webapp-tests).
+Core also changed: `AppspaceAccessStore.AppspaceAccess(boolean, String)` is public, for the webapp tests.
 
 ### Phase 3: Causeway module (step 4)
 

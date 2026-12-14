@@ -1,1 +1,6 @@
 target/
+
+# Eclipse IDE metadata
+.project
+.classpath
+.settings/

@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.job;
 
 import java.util.Optional;
 import java.util.concurrent.Callable;

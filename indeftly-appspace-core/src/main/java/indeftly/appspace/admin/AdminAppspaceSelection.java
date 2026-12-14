@@ -1,10 +1,11 @@
-package indeftly.appspace;
+package indeftly.appspace.admin;
 
 import java.util.Optional;
 import java.util.UUID;
 
-import indeftly.appspace.AppspaceAccessStore.AuditEntry;
-import indeftly.appspace.AppspaceAccessStore.Outcome;
+import indeftly.appspace.access.AppspaceAccessStore;
+import indeftly.appspace.access.AppspaceAccessStore.AuditEntry;
+import indeftly.appspace.access.AppspaceAccessStore.Outcome;
 
 /**
  * The appspace an operator selected for the Admin UI session (plan 4B, A2).
@@ -31,7 +32,7 @@ public final class AdminAppspaceSelection {
      *
      * @return the selection to store in the session, or empty when the operator may not select this appspace
      */
-    static Optional<Selected> select(final AppspaceAccessStore store, final String username, final UUID appspaceId) {
+    public static Optional<Selected> select(final AppspaceAccessStore store, final String username, final UUID appspaceId) {
         var refusal = refusal(store, username, appspaceId);
         if (refusal == null) {
             store.record(new AuditEntry(username, appspaceId, AUDIT_PATH, Outcome.GRANTED, "admin selection", ACTIVE, null));
@@ -46,7 +47,7 @@ public final class AdminAppspaceSelection {
      *
      * @return true when the selection still stands
      */
-    static boolean stillAllowed(final AppspaceAccessStore store, final Selected selected) {
+    public static boolean stillAllowed(final AppspaceAccessStore store, final Selected selected) {
         var refusal = refusal(store, selected.username(), selected.appspaceId());
         if (refusal == null) {
             return true;

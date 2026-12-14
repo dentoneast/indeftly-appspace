@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.filter;
 
 import java.io.IOException;
 
@@ -14,7 +14,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
-import org.springframework.stereotype.Component;
 
 /**
  * Hides the Wicket UI unless the {@code ADMIN_UI} profile is active (plan 4B, step 6; Admin UI, placement A1).
@@ -22,7 +21,6 @@ import org.springframework.stereotype.Component;
  * Client deployments do not set the profile, so {@code /wicket/**} returns 404 there. Wicket is the internal Admin UI,
  * not a client interface, and it uses a server session, which clients must not have.
  */
-@Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class AdminUiGateFilter implements Filter {
 

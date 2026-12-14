@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.filter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

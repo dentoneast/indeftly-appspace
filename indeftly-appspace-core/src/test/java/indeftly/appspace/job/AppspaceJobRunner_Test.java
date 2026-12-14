@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.job;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,8 +15,9 @@ import java.util.concurrent.Callable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import indeftly.appspace.AppspaceRequestContext;
-import indeftly.appspace.AppspaceAccessStore.AppspaceAccess;
+import indeftly.appspace.access.AppspaceAccessStore;
+import indeftly.appspace.access.AppspaceAccessStore.AppspaceAccess;
+import indeftly.appspace.context.AppspaceRequestContext;
 
 class AppspaceJobRunner_Test {
 

@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.filter;
 
 import java.io.IOException;
 
@@ -11,10 +11,8 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletResponseWrapper;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
 
 /**
  * Sets the cookie attributes for every cookie the application adds to a response (plan 4B, step 6 follow-up).
@@ -25,7 +23,6 @@ import org.springframework.stereotype.Component;
  * others get {@code SameSite=Strict}, {@code HttpOnly}, and {@code Secure} when {@code domainapp.cookies.secure} is
  * true. The session cookie is configured in {@code application.properties}, because the container writes it.
  */
-@Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)
 public class AppCookieAttributesFilter implements Filter {
 
@@ -34,7 +31,7 @@ public class AppCookieAttributesFilter implements Filter {
 
     private final boolean secure;
 
-    public AppCookieAttributesFilter(@Value("${domainapp.cookies.secure:false}") final boolean secure) {
+    public AppCookieAttributesFilter(final boolean secure) {
         this.secure = secure;
     }
 

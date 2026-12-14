@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.access;
 
 import java.time.Instant;
 import java.util.List;
@@ -11,7 +11,7 @@ import java.util.UUID;
  * The PostgreSQL implementation calls only {@code appspaces_control} functions and reads the Secman user table
  * (see V2026.12.11.10.00). The runtime role has no direct access to the membership or audit tables.
  */
-interface AppspaceAccessStore {
+public interface AppspaceAccessStore {
 
     /**
      * Membership of a user in an appspace, the appspace status (for example ACTIVE), and its entitlement.
@@ -20,7 +20,7 @@ interface AppspaceAccessStore {
     record AppspaceAccess(boolean member, String status, Instant validUntil, int graceDays) {
 
         /** An appspace that does not expire, with the default grace period. */
-        AppspaceAccess(final boolean member, final String status) {
+        public AppspaceAccess(final boolean member, final String status) {
             this(member, status, null, DEFAULT_GRACE_DAYS);
         }
     }

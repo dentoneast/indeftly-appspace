@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.access;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -10,18 +10,16 @@ import javax.sql.DataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.PreparedStatementCallback;
 import org.springframework.jdbc.core.ResultSetExtractor;
-import org.springframework.stereotype.Component;
 
 /**
  * PostgreSQL implementation of {@link AppspaceAccessStore}, over the runtime datasource.
  * Membership and audit access go through the SECURITY DEFINER functions in {@code appspaces_control}.
  */
-@Component
-class JdbcAppspaceAccessStore implements AppspaceAccessStore {
+public class JdbcAppspaceAccessStore implements AppspaceAccessStore {
 
     private final JdbcTemplate jdbc;
 
-    JdbcAppspaceAccessStore(final DataSource dataSource) {
+    public JdbcAppspaceAccessStore(final DataSource dataSource) {
         this.jdbc = new JdbcTemplate(dataSource);
     }
 

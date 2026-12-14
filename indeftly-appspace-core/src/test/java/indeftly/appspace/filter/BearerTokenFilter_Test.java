@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.filter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,10 +21,13 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 
-import indeftly.appspace.AppspaceRequestContext;
-import indeftly.appspace.AppspaceAccessStore.AppspaceAccess;
-import indeftly.appspace.AppspaceAccessStore.AuditEntry;
-import indeftly.appspace.AppspaceAccessStore.Outcome;
+import indeftly.appspace.access.AppspaceAccessGate;
+import indeftly.appspace.access.AppspaceAccessStore;
+import indeftly.appspace.access.AppspaceAccessStore.AppspaceAccess;
+import indeftly.appspace.access.AppspaceAccessStore.AuditEntry;
+import indeftly.appspace.access.AppspaceAccessStore.Outcome;
+import indeftly.appspace.auth.BearerTokenVerifier;
+import indeftly.appspace.context.AppspaceRequestContext;
 
 class BearerTokenFilter_Test {
 

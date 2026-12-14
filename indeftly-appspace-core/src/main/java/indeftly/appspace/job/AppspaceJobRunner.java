@@ -1,14 +1,13 @@
-package indeftly.appspace;
+package indeftly.appspace.job;
 
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 
-import org.springframework.stereotype.Component;
-
-import indeftly.appspace.AppspaceRequestContext;
-import indeftly.appspace.AppspaceAccessStore.AuditEntry;
-import indeftly.appspace.AppspaceAccessStore.Outcome;
+import indeftly.appspace.access.AppspaceAccessStore;
+import indeftly.appspace.access.AppspaceAccessStore.AuditEntry;
+import indeftly.appspace.access.AppspaceAccessStore.Outcome;
+import indeftly.appspace.context.AppspaceRequestContext;
 
 /**
  * Runs unattended work in one appspace, as the job identity (plan 4B, J1).
@@ -18,10 +17,9 @@ import indeftly.appspace.AppspaceAccessStore.Outcome;
  * REFUSED with the reason when a check fails. A refused run does not run the work and does not fall back to any other
  * appspace. The appspace is bound only for the work, and the binding is cleared in a {@code finally}.
  * <p>
- * The work runs in an interaction as {@link #JOB_USER}, so the per-action {@link AppspaceAuthorizor} also applies. The
+ * The work runs in an interaction as {@link #JOB_USER}, so the per-action {@code AppspaceAuthorizor} in the webapp also applies. The
  * same membership check runs again there.
  */
-@Component
 public class AppspaceJobRunner {
 
     /** The Secman role and user name of the unattended job identity. One identity serves every appspace. */
@@ -33,7 +31,7 @@ public class AppspaceJobRunner {
     private final AppspaceAccessStore store;
     private final JobInteraction interaction;
 
-    AppspaceJobRunner(final AppspaceAccessStore store, final JobInteraction interaction) {
+    public AppspaceJobRunner(final AppspaceAccessStore store, final JobInteraction interaction) {
         this.store = store;
         this.interaction = interaction;
     }

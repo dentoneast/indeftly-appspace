@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.auth;
 
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -9,9 +9,6 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -41,7 +38,6 @@ import com.nimbusds.jwt.proc.DefaultJWTProcessor;
  * The identity source (which IdP issues the tokens) is not decided yet; the URI and issuer are the only
  * settings that change when it is.
  */
-@Component
 public class BearerTokenVerifier {
 
     /** Claim carrying the appspace the token is scoped to. */
@@ -55,18 +51,20 @@ public class BearerTokenVerifier {
     private final String audience;
     private final DefaultJWTProcessor<SecurityContext> processor;
 
-    @Autowired
-    public BearerTokenVerifier(
-            @Value("${causeway.auth.bearer.jwk-set-uri:}") final String jwkSetUri,
-            @Value("${causeway.auth.bearer.issuer:}") final String issuer,
-            @Value("${causeway.auth.bearer.audience:}") final String audience) {
+    /**
+     * @param jwkSetUri the JWKS URI, from {@code causeway.auth.bearer.jwk-set-uri}
+     * @param issuer    from {@code causeway.auth.bearer.issuer}
+     * @param audience  from {@code causeway.auth.bearer.audience}
+     */
+    public BearerTokenVerifier(final String jwkSetUri, final String issuer, final String audience) {
         this(issuer, audience, isConfigured(jwkSetUri, issuer, audience) ? remoteKeySource(jwkSetUri) : null);
     }
 
     /**
-     * @param keySource the source of verification keys, or {@code null} when not configured (every token refused)
+     * @param keySource the source of verification keys, or {@code null} when not configured (every token refused).
+     *                  Protected so that a test can supply keys without a JWKS server.
      */
-    BearerTokenVerifier(final String issuer, final String audience, final JWKSource<SecurityContext> keySource) {
+    protected BearerTokenVerifier(final String issuer, final String audience, final JWKSource<SecurityContext> keySource) {
         this.issuer = issuer;
         this.audience = audience;
         if (keySource == null) {

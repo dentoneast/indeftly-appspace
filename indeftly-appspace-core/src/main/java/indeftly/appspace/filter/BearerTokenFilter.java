@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.filter;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -16,9 +16,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataAccessException;
-import org.springframework.stereotype.Component;
 
-import indeftly.appspace.AppspaceRequestContext;
+import indeftly.appspace.access.AppspaceAccessGate;
+import indeftly.appspace.auth.BearerTokenVerifier;
+import indeftly.appspace.context.AppspaceRequestContext;
 
 /**
  * The single entry point for client requests (plan 4B, steps 3 and 4).
@@ -32,7 +33,6 @@ import indeftly.appspace.AppspaceRequestContext;
  * Paths outside both lists (see {@link #isPublic}) are refused with 404 and audited, so an endpoint is reachable only
  * when it is listed here on purpose.
  */
-@Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class BearerTokenFilter implements Filter {
 

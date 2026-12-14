@@ -1,6 +1,6 @@
 # indeftly-appspace-core
 
-Framework-neutral appspace and bearer-auth logic. Phase 1 of the appspace core extraction plan.
+Framework-neutral appspace and bearer-auth logic. Phases 1 and 2 of the appspace core extraction plan are done.
 
 - Coordinates: `indeftly-appspace:indeftly-appspace-core:1.0.0-SNAPSHOT`
 - Base package: `indeftly.appspace`
@@ -9,20 +9,35 @@ Framework-neutral appspace and bearer-auth logic. Phase 1 of the appspace core e
 
 ## Contents
 
-| Class | Purpose |
-|---|---|
-| `AppspaceAccessStore` | Store contract and nested types (`AppspaceAccess`, `AuditEntry`, `Outcome`) |
-| `JdbcAppspaceAccessStore` | Calls the `appspaces_control` functions over JDBC |
-| `AppspaceAccessGate` | Membership, status, expiry and grace decision |
-| `AppspaceRequestContext` | ThreadLocal request context, cleared in `finally` |
-| `BearerTokenVerifier` | RS256 verification against the JWKS |
-| `BearerTokenFilter` | Sets the verified user attribute, binds the appspace, writes audit rows |
-| `AppCookieAttributesFilter` | Cookie flags (`SameSite`, `HttpOnly`, `Secure`) |
-| `AdminUiGateFilter` | Hides `/wicket` unless the `ADMIN_UI` profile is active |
-| `AppspaceJobRunner` | Runs work in one appspace as the job identity |
-| `JobInteraction` | Port for the job's interaction |
-| `AdminAppspaceSelection` | Admin UI appspace selection model |
-| `AdminAppspaceFilter` | Servlet filter for the admin UI appspace selection |
+| Package | Class | Purpose |
+|---|---|---|
+| `indeftly.appspace` | `AppspaceAutoConfiguration` | Registers the beans (the only class at the root) |
+| `indeftly.appspace.auth` | `BearerTokenVerifier` | RS256 verification against the JWKS |
+| `indeftly.appspace.filter` | `BearerTokenFilter` | Entry point for client requests: verifies, gates, audits, binds |
+| `indeftly.appspace.filter` | `AppCookieAttributesFilter` | Cookie flags (`SameSite`, `HttpOnly`, `Secure`) |
+| `indeftly.appspace.filter` | `AdminUiGateFilter` | Hides `/wicket` unless the `ADMIN_UI` profile is active |
+| `indeftly.appspace.filter` | `AdminAppspaceFilter` | Re-checks the Admin UI appspace selection on each request |
+| `indeftly.appspace.access` | `AppspaceAccessGate` | Membership, status, expiry and grace decision |
+| `indeftly.appspace.access` | `AppspaceAccessStore` | Store contract and nested types (`AppspaceAccess`, `AuditEntry`, `Outcome`) |
+| `indeftly.appspace.access` | `JdbcAppspaceAccessStore` | Calls the `appspaces_control` functions over JDBC |
+| `indeftly.appspace.admin` | `AdminAppspaceSelection` | Admin UI appspace selection model |
+| `indeftly.appspace.job` | `AppspaceJobRunner` | Runs work in one appspace as the job identity |
+| `indeftly.appspace.job` | `JobInteraction` | Port for the job's interaction |
+| `indeftly.appspace.context` | `AppspaceRequestContext` | ThreadLocal request context, cleared in `finally` |
+
+Each package has a `package-info.java` with a summary.
+
+## Spring wiring
+
+No class in this module is a Spring component. `AppspaceAutoConfiguration` (registered in
+`META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`) declares the beans with
+`@ConditionalOnMissingBean`, so an application can replace any of them. Configuration keys are unchanged:
+
+- `causeway.auth.bearer.jwk-set-uri`, `causeway.auth.bearer.issuer`, `causeway.auth.bearer.audience`
+  (the verifier refuses every token when any is unset)
+- `domainapp.cookies.secure` (default `false`)
+
+`AppspaceJobRunner` needs a `JobInteraction` bean from the application.
 
 ## Tests
 
@@ -56,8 +71,8 @@ Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_
 - `AdminUiGateFilter` profile name is still hard-coded (`ADMIN_UI`). The plan (2.1) asks for it to be configurable. Not done in Phase 1.
 - Configuration keys are unchanged (decision 4): `causeway.auth.bearer.*`, `domainapp.cookies.secure`, and the
   `domainapp.admin.selectedAppspace` session attribute.
-- Spring auto-configuration is added in Phase 2, step 3.
-- The webapp still has its own copies of these classes until Phase 2 deletes them.
+- Phase 2 is done: the webapp uses this module and its own copies are deleted (uncommitted in
+  `causeway-app-simplemultitenancy`, branch `extract-core`).
 
 ## Docs
 

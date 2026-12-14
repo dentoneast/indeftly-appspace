@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.filter;
 
 import java.io.IOException;
 
@@ -11,19 +11,20 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
+
+import indeftly.appspace.access.AppspaceAccessStore;
+import indeftly.appspace.admin.AdminAppspaceSelection;
 
 /**
  * Re-checks the Admin UI appspace selection on every request, before Wicket runs (plan 4B, A2). When the membership
  * no longer passes, the selection is removed, so the session is unbound from that request on.
  */
-@Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
-class AdminAppspaceFilter implements Filter {
+public class AdminAppspaceFilter implements Filter {
 
     private final AppspaceAccessStore store;
 
-    AdminAppspaceFilter(final AppspaceAccessStore store) {
+    public AdminAppspaceFilter(final AppspaceAccessStore store) {
         this.store = store;
     }
 

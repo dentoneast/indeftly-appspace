@@ -1,4 +1,4 @@
-package indeftly.appspace;
+package indeftly.appspace.admin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -12,10 +12,11 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import indeftly.appspace.AdminAppspaceSelection.Selected;
-import indeftly.appspace.AppspaceAccessStore.AppspaceAccess;
-import indeftly.appspace.AppspaceAccessStore.AuditEntry;
-import indeftly.appspace.AppspaceAccessStore.Outcome;
+import indeftly.appspace.admin.AdminAppspaceSelection.Selected;
+import indeftly.appspace.access.AppspaceAccessStore;
+import indeftly.appspace.access.AppspaceAccessStore.AppspaceAccess;
+import indeftly.appspace.access.AppspaceAccessStore.AuditEntry;
+import indeftly.appspace.access.AppspaceAccessStore.Outcome;
 
 class AdminAppspaceSelection_Test {
 
