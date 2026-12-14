@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>indeftly-appspace</groupId>
+        <artifactId>indeftly-appspace-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>indeftly-appspace-causeway-core</artifactId>
+
+    <name>${project.artifactId}:${project.version}</name>
+    <description>Causeway-aware appspace and bearer-auth bindings. Phase 3 of the extraction plan.</description>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Same Causeway version as causeway-app-simplemultitenancy -->
+            <dependency>
+                <groupId>org.apache.causeway</groupId>
+                <artifactId>causeway-bom</artifactId>
+                <version>${causeway.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>indeftly-appspace</groupId>
+            <artifactId>indeftly-appspace-core</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>
