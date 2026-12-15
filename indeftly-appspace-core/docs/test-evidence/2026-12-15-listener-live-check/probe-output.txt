@@ -1,0 +1,41 @@
+A bearer sven(default) /custom/simpleObjects -> HTTP 200
+=== A bearer default appspace
+LOG:  execute S_5: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+LOG:  execute <unnamed>: RESET search_path
+
+B bearer sven(second) /custom/simpleObjects -> HTTP 200
+=== B bearer second appspace
+LOG:  execute S_5: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000002', $3 = 'simple, public'
+LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+LOG:  execute <unnamed>: RESET search_path
+
+C session sven (no bearer): login -> HTTP 302, /wicket/ -> HTTP 302
+=== C session, no bearer (default appspace)
+LOG:  execute S_5: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+LOG:  execute <unnamed>: RESET search_path
+LOG:  execute S_5: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+LOG:  execute <unnamed>: RESET search_path
+LOG:  execute S_5: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+LOG:  execute <unnamed>: RESET search_path
+LOG:  execute S_5: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+LOG:  execute <unnamed>: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+LOG:  execute <unnamed>: RESET search_path
+LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+LOG:  execute <unnamed>: RESET search_path
+LOG:  execute S_5: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+LOG:  execute <unnamed>: RESET search_path
+

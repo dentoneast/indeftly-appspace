@@ -203,8 +203,8 @@ Done: `AppspaceSessionListener` and `AppspaceSessionListener_Test` moved to `ind
 webapp copies are deleted, and `eclipselink.session-event-listener` now names `indeftly.appspace.eclipselink.AppspaceSessionListener`.
 Counts (`mvn install` and `mvn test`): core 69, causeway 24, eclipselink 12, webapp 8. Total 113, unchanged. Listener
 registration is by class name, so no bean ordering or duplicate-bean risk applies. No live Postgres run was done in this phase. The Phase 5 live run did exercise the listener, because every request
-acquires a connection under the POSTGRESQL profile. No listener-specific check (`app.current_appspace` and `search_path`
-on the connection) was recorded. See section 6, item 6.
+acquires a connection under the POSTGRESQL profile. The listener-specific check (`app.current_appspace` and `search_path`
+on the connection) was run on 15 Dec 2026 and passed. Results are in `docs/test-evidence/2026-12-15-listener-live-check/`. See section 6, item 6.
 
 ### Phase 5: Verification and documentation (steps 6 and 7) — DONE
 
@@ -254,4 +254,4 @@ Decisions 1 to 9 are all decided (section 3). These items are still open:
 3. ~~**`JdbcAppspaceAccessStore` Causeway table.**~~ Resolved 15 Dec 2026 (commit `1fce79c`; tests green: core 73, causeway 29, webapp 8). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three `appspaces_control` methods. Checked live on 15 Dec after the split (see Phase 5).
 4. ~~**`CausewayJobInteraction`**~~ Resolved 15 Dec 2026: moved to `indeftly-appspace-causeway-core` (package `indeftly.appspace.causeway.job`), listed in 2.2, decision 9. The webapp copy was deleted. Causeway-core tests pass (33 including the bridge tests) and the webapp suite passes (13 tests).
 5. ~~**Idle-expiry live test**~~ Resolved 15 Dec 2026 with a 60-second app on port 38082: session expired after 75 s idle, as on 14 Dec (`2026-12-15-idle-expiry-live-check/`). The 15-minute default is still not waited out (security document, section 11).
-6. **Listener live check.** No check of `app.current_appspace` and `search_path` on the connection was recorded for Phase 4 or 5.
+6. ~~**Listener live check.**~~ Resolved 15 Dec 2026. On a live run against the POSTGRESQL profile, the listener set `app.current_appspace` to the verified token's appspace (default `…0001` and second `…0002`) and to the default-id for a session request with no bearer token. It set `search_path` to `simple, public` each time and reset both on release. Statement logging captured the bound values (`docs/test-evidence/2026-12-15-listener-live-check/`).

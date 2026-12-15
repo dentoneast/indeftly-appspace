@@ -1,0 +1,22 @@
+2026-12-15 22:11:11.308 UTC [926] LOG:  execute <unnamed>: SELECT set_config('search_path', $1, false)
+2026-12-15 22:11:11.311 UTC [925] LOG:  execute <unnamed>: SELECT set_config('search_path', $1, false)
+2026-12-15 22:11:27.299 UTC [915] LOG:  execute <unnamed>: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+2026-12-15 22:11:27.299 UTC [915] DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+2026-12-15 22:11:27.828 UTC [915] LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+2026-12-15 22:11:27.829 UTC [915] LOG:  execute <unnamed>: RESET search_path
+2026-12-15 22:11:27.835 UTC [915] LOG:  execute <unnamed>: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+2026-12-15 22:11:27.835 UTC [915] DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+2026-12-15 22:11:27.842 UTC [915] LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+2026-12-15 22:11:27.843 UTC [915] LOG:  execute <unnamed>: RESET search_path
+2026-12-15 22:11:27.846 UTC [915] LOG:  execute <unnamed>: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+2026-12-15 22:11:27.846 UTC [915] DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+2026-12-15 22:11:27.878 UTC [915] LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+2026-12-15 22:11:27.879 UTC [915] LOG:  execute <unnamed>: RESET search_path
+2026-12-15 22:11:50.916 UTC [915] LOG:  execute <unnamed>: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+2026-12-15 22:11:50.916 UTC [915] DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000001', $3 = 'simple, public'
+2026-12-15 22:11:50.942 UTC [915] LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+2026-12-15 22:11:50.943 UTC [915] LOG:  execute <unnamed>: RESET search_path
+2026-12-15 22:11:51.056 UTC [915] LOG:  execute S_5: SELECT set_config($1, $2, false), set_config('search_path', $3, false)
+2026-12-15 22:11:51.056 UTC [915] DETAIL:  Parameters: $1 = 'app.current_appspace', $2 = '00000000-0000-0000-0000-000000000002', $3 = 'simple, public'
+2026-12-15 22:11:51.064 UTC [915] LOG:  execute <unnamed>: SELECT set_config('app.current_appspace', '', false)
+2026-12-15 22:11:51.065 UTC [915] LOG:  execute <unnamed>: RESET search_path
