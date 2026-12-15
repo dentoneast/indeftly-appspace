@@ -27,8 +27,8 @@ import com.nimbusds.jwt.proc.DefaultJWTProcessor;
  * <p>
  * A token is accepted only when all of these hold:
  * <ul>
- *   <li>the signature is RS256 and verifies against a key in the JWKS at {@code causeway.auth.bearer.jwk-set-uri};</li>
- *   <li>{@code iss} equals {@code causeway.auth.bearer.issuer} and {@code aud} contains {@code causeway.auth.bearer.audience};</li>
+ *   <li>the signature is RS256 and verifies against a key in the JWKS at {@code indeftly.appspace.auth.jwk-set-uri};</li>
+ *   <li>{@code iss} equals {@code indeftly.appspace.auth.issuer} and {@code aud} contains {@code indeftly.appspace.auth.audience};</li>
  *   <li>{@code exp} is in the future (with the default clock skew), and {@code sub} is present;</li>
  *   <li>{@code appspace_id} is a canonical UUID.</li>
  * </ul>
@@ -52,9 +52,9 @@ public class BearerTokenVerifier {
     private final DefaultJWTProcessor<SecurityContext> processor;
 
     /**
-     * @param jwkSetUri the JWKS URI, from {@code causeway.auth.bearer.jwk-set-uri}
-     * @param issuer    from {@code causeway.auth.bearer.issuer}
-     * @param audience  from {@code causeway.auth.bearer.audience}
+     * @param jwkSetUri the JWKS URI, from {@code indeftly.appspace.auth.jwk-set-uri}
+     * @param issuer    from {@code indeftly.appspace.auth.issuer}
+     * @param audience  from {@code indeftly.appspace.auth.audience}
      */
     public BearerTokenVerifier(final String jwkSetUri, final String issuer, final String audience) {
         this(issuer, audience, isConfigured(jwkSetUri, issuer, audience) ? remoteKeySource(jwkSetUri) : null);
@@ -69,7 +69,7 @@ public class BearerTokenVerifier {
         this.audience = audience;
         if (keySource == null) {
             this.processor = null;
-            log.warn("Bearer token authentication is not configured: causeway.auth.bearer.jwk-set-uri, "
+            log.warn("Bearer token authentication is not configured: indeftly.appspace.auth.jwk-set-uri, "
                     + "issuer and audience must all be set. Every bearer token is refused.");
         } else {
             this.processor = newProcessor(keySource);
@@ -130,7 +130,7 @@ public class BearerTokenVerifier {
         try {
             url = URI.create(jwkSetUri).toURL();
         } catch (MalformedURLException | IllegalArgumentException e) {
-            throw new IllegalStateException("causeway.auth.bearer.jwk-set-uri is not a valid URL: " + jwkSetUri, e);
+            throw new IllegalStateException("indeftly.appspace.auth.jwk-set-uri is not a valid URL: " + jwkSetUri, e);
         }
         return new RemoteJWKSet<>(url, new DefaultResourceRetriever(2000, 2000));
     }

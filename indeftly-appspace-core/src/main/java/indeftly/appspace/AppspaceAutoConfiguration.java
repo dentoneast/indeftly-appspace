@@ -25,10 +25,32 @@ import indeftly.appspace.job.JobInteraction;
  * Registers the appspace and bearer-auth beans. An application that depends on this module receives them.
  * <p>
  * Each bean backs off when the application defines a bean of the same type, so an application can replace any of
- * them. The property keys are unchanged (decision 4 in the extraction plan).
+ * them.
+ * <p>
+ * Property keys live under {@code indeftly.appspace.*} (decision 4 in the extraction plan). The former keys
+ * ({@code causeway.auth.bearer.*}, {@code domainapp.cookies.secure}) are still read when the new key is unset, so
+ * existing deployments keep working. A new key always wins over a former key.
  */
 @AutoConfiguration
 public class AppspaceAutoConfiguration {
+
+    /** Expected {@code iss}. Replaces {@code causeway.auth.bearer.issuer}. */
+    public static final String ISSUER = "indeftly.appspace.auth.issuer";
+    /** JWKS URI. Replaces {@code causeway.auth.bearer.jwk-set-uri}. */
+    public static final String JWK_SET_URI = "indeftly.appspace.auth.jwk-set-uri";
+    /** Required {@code aud} value. Replaces {@code causeway.auth.bearer.audience}. */
+    public static final String AUDIENCE = "indeftly.appspace.auth.audience";
+    /** Sets the {@code Secure} cookie attribute. Replaces {@code domainapp.cookies.secure}. */
+    public static final String COOKIES_SECURE = "indeftly.appspace.cookies.secure";
+
+    /** Former key, read only when {@link #ISSUER} is unset. */
+    static final String LEGACY_ISSUER = "causeway.auth.bearer.issuer";
+    /** Former key, read only when {@link #JWK_SET_URI} is unset. */
+    static final String LEGACY_JWK_SET_URI = "causeway.auth.bearer.jwk-set-uri";
+    /** Former key, read only when {@link #AUDIENCE} is unset. */
+    static final String LEGACY_AUDIENCE = "causeway.auth.bearer.audience";
+    /** Former key, read only when {@link #COOKIES_SECURE} is unset. */
+    static final String LEGACY_COOKIES_SECURE = "domainapp.cookies.secure";
 
     /**
      * Requires a {@link UnlockedUserCheck} bean (provided by {@code indeftly-appspace-causeway-core} for Causeway and
@@ -56,9 +78,9 @@ public class AppspaceAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public BearerTokenVerifier bearerTokenVerifier(
-            @Value("${causeway.auth.bearer.jwk-set-uri:}") final String jwkSetUri,
-            @Value("${causeway.auth.bearer.issuer:}") final String issuer,
-            @Value("${causeway.auth.bearer.audience:}") final String audience) {
+            @Value("${" + JWK_SET_URI + ":${" + LEGACY_JWK_SET_URI + ":}}") final String jwkSetUri,
+            @Value("${" + ISSUER + ":${" + LEGACY_ISSUER + ":}}") final String issuer,
+            @Value("${" + AUDIENCE + ":${" + LEGACY_AUDIENCE + ":}}") final String audience) {
         return new BearerTokenVerifier(jwkSetUri, issuer, audience);
     }
 
@@ -77,7 +99,7 @@ public class AppspaceAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public AppCookieAttributesFilter appCookieAttributesFilter(
-            @Value("${domainapp.cookies.secure:false}") final boolean secure) {
+            @Value("${" + COOKIES_SECURE + ":${" + LEGACY_COOKIES_SECURE + ":false}}") final boolean secure) {
         return new AppCookieAttributesFilter(secure);
     }
 

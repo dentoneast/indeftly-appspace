@@ -32,11 +32,15 @@ Each package has a `package-info.java` with a summary.
 
 No class in this module is a Spring component. `AppspaceAutoConfiguration` (registered in
 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`) declares the beans with
-`@ConditionalOnMissingBean`, so an application can replace any of them. Configuration keys are unchanged:
+`@ConditionalOnMissingBean`, so an application can replace any of them. Configuration keys live under `indeftly.appspace.*`:
 
-- `causeway.auth.bearer.jwk-set-uri`, `causeway.auth.bearer.issuer`, `causeway.auth.bearer.audience`
+- `indeftly.appspace.auth.jwk-set-uri`, `indeftly.appspace.auth.issuer`, `indeftly.appspace.auth.audience`
   (the verifier refuses every token when any is unset)
-- `domainapp.cookies.secure` (default `false`)
+- `indeftly.appspace.cookies.secure` (default `false`)
+
+The former keys `causeway.auth.bearer.{jwk-set-uri,issuer,audience}` and `domainapp.cookies.secure` are still read when
+the new key is unset. A new key always wins. The `eclipselink.*` keys for the session listener are unchanged (see the
+extraction plan, decision 4).
 
 `AppspaceJobRunner` needs a `JobInteraction` bean from the application.
 

@@ -20,7 +20,7 @@ import org.springframework.core.annotation.Order;
  * Wicket's remember-me cookie is written by Wicket's own {@code DefaultAuthenticationStrategy}, which sets
  * {@code HttpOnly} and a default {@code SameSite} only, and offers no hook to change them. This filter wraps the
  * response and overrides the attributes at {@link HttpServletResponse#addCookie(Cookie)}, so Wicket's cookies and any
- * others get {@code SameSite=Strict}, {@code HttpOnly}, and {@code Secure} when {@code domainapp.cookies.secure} is
+ * others get {@code SameSite=Strict}, {@code HttpOnly}, and {@code Secure} when {@code indeftly.appspace.cookies.secure} is
  * true. The session cookie is configured in {@code application.properties}, because the container writes it.
  */
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)

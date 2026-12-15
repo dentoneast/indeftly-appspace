@@ -1,0 +1,2 @@
+2026-12-15 13:49:11.665  INFO 762814 --- [           main] o.s.b.w.e.t.TomcatWebServer              : Tomcat started on port 38080 (http) with context path '/'
+2026-12-15 13:49:16.828  INFO 762814 --- [           main] d.w.SimpleApp                            : Started SimpleApp in 25.663 seconds (process running for 27.25)

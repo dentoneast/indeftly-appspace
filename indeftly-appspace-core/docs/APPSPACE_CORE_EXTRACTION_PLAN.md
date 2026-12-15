@@ -84,7 +84,7 @@ An application that uses neither Causeway nor EclipseLink needs only the core mo
 | 1 | Base packages: `indeftly.appspace` (core), `indeftly.appspace.causeway` (Causeway), `indeftly.appspace.eclipselink` (EclipseLink). Rename from `domainapp.webapp.custom.*`. | Decided 14 Dec 2026 |
 | 2 | Causeway-aware module `indeftly-appspace-causeway-core` is created now, and depends on core. | Decided 14 Dec 2026 |
 | 3 | `AppspaceSessionListener` moves to `indeftly-appspace-eclipselink-core`, which depends on core. | Decided 14 Dec 2026 (option A) |
-| 4 | Configuration keys: keep the current key names through Phases 1 to 4, so there is no behaviour change. Current keys: `causeway.auth.bearer.{jwk-set-uri,issuer,audience}`, `domainapp.cookies.secure`, `eclipselink.appspace.{default-id,search-path}`, `eclipselink.session-event-listener`, and the appspace IDs property. Moving them under `indeftly.appspace.*` is a separate change in Phase 5 with its own tests. | Decided 14 Dec 2026 (Phase 0) |
+| 4 | Configuration keys: keep the current key names through Phases 1 to 4, so there is no behaviour change. Moving them under `indeftly.appspace.*` is a separate change in Phase 5 with its own tests. **Done 15 Dec 2026 for the Spring-bound keys:** `indeftly.appspace.auth.{jwk-set-uri,issuer,audience}` and `indeftly.appspace.cookies.secure`. The former keys are still read as a fallback when the new key is unset. **Not moved:** `eclipselink.session-event-listener`, `eclipselink.appspace.{default-id,search-path}`. Causeway forwards only `eclipselink.*` properties into the EclipseLink session, and the listener reads them from there, so moving them needs a bridge first. | Decided 14 Dec 2026 (Phase 0); amended 15 Dec 2026 |
 | 5 | Database ownership: the library ships the SQL as versioned, documented resources. Each application applies it through its own Flyway. Applications sharing a database must run the same `appspaces_control` version. | Decided 14 Dec 2026 (Phase 0) |
 | 6 | Location and build: groupId `indeftly-appspace`; artifactId equals the project name (`indeftly-appspace-core`, `indeftly-appspace-causeway-core`, `indeftly-appspace-eclipselink-core`). Location `/home/dentoneast/Development/projects/indeftly/<artifactId>`, each with its own parent POM and structure modelled on `fsl-tally-core`. | Decided 14 Dec 2026 (Phase 0) |
 | 7 | Classes in `APP_SPECIFIC_APPSPACE_CODE.md` section 8, item 1: `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and `AdminAppspaceFilter` move to core, because they use only core types (Spring Web and servlet are in core's allowed set). `GraphQlVerifiedUserInterceptor` stays in the webapp, because it needs spring-graphql, which core does not allow. This overrides the 2.3 bullet. | Decided 14 Dec 2026 (Phase 0). Implemented: core packages `job`, `admin`, `filter` (checked 15 Dec 2026) |
@@ -231,9 +231,12 @@ Re-run after the store split (15 Dec 2026, commit `1fce79c`, which moves the Sec
 Recipe: `causeway-app-simplemultitenancy/docs/MULTITENANCY_IMPLEMENTATION_RECIPE.md` now lists the new module layout, and
 the old `domainapp.webapp.custom` classes are removed from the file list. Dated entries keep their old class names.
 
-Not done in Phase 5: the configuration key rename from decision 4 (`indeftly.appspace.*`). The gate does not require it,
-and it changes deployed configuration, so it needs its own tests. It stays open as a follow-up. The keys are unchanged
-(`causeway.auth.bearer.*`, `domainapp.cookies.secure`, `eclipselink.*`), so the 15 Dec run used the current names.
+Key rename from decision 4, done 15 Dec 2026 for the Spring-bound keys. `indeftly.appspace.auth.{jwk-set-uri,issuer,audience}`
+and `indeftly.appspace.cookies.secure` replace the former keys, which still work as a fallback when the new key is unset.
+Tests: core `AppspaceConfigurationKeys_Test` (9), webapp `CookieSecureConfig_Test` (5). The `eclipselink.*` listener keys
+are not moved, because Causeway forwards only `eclipselink.*` into the session (decision 4). The live checks were re-run
+with the new keys on 15 Dec 2026: bearer 16/16, cookie reuse 11/11, admin matches. Results are in
+`docs/test-evidence/2026-12-15-rename-live-checks/`.
 
 ## 5. Risks
 
@@ -246,7 +249,7 @@ and it changes deployed configuration, so it needs its own tests. It stays open 
 
 Decisions 1 to 9 are all decided (section 3). These items are still open:
 
-1. **Configuration key rename** (decision 4): `indeftly.appspace.*`. Follow-up with its own tests. It changes deployed configuration.
+1. ~~**Configuration key rename** (decision 4)~~: resolved 15 Dec 2026 for the Spring-bound keys, with tests (see Phase 5). The `eclipselink.*` listener keys stay, pending a bridge; see decision 4.
 2. **`AdminUiGateFilter` profile name** is the constant `ADMIN_UI`. Section 2.1 says it should be configurable. Phase 1 leftover.
 3. **`JdbcAppspaceAccessStore` Causeway table.** Resolved 15 Dec 2026 (commit `1fce79c`; tests green: core 73, causeway 29, webapp 8). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three `appspaces_control` methods. Checked live on 15 Dec after the split (see Phase 5).
 4. **`CausewayJobInteraction`** (webapp `domainapp.webapp.quartz`) is Causeway-bound but is not listed in 2.2. Decide whether it moves to `indeftly-appspace-causeway-core`.
