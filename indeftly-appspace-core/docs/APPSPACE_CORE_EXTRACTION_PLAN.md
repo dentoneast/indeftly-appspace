@@ -63,7 +63,7 @@ Each Causeway-aware class extends or wires a core type. The core type keeps the 
 - `CausewayJobInteraction` (`webapp/.../quartz`) implements core's `JobInteraction`. It is Causeway-bound but is not in 2.2. See open item 4 in section 6.
 - Application jobs (for example `SampleJob`), application properties and the provisioning scripts in `webapp/db/postgres`.
 
-`AppspaceJobRunner` and `JobInteraction` are no longer app-specific. They moved to core under decision 7. Full inventory and test scripts: `APP_SPECIFIC_APPSPACE_CODE.md` and `resources/app-specific/`. Section 8 item 1 of that document is decided by decision 7 and is implemented. The document itself has not been updated yet.
+`AppspaceJobRunner` and `JobInteraction` are no longer app-specific. They moved to core under decision 7. Full inventory and test scripts: `APP_SPECIFIC_APPSPACE_CODE.md` and `resources/app-specific/`. Section 8 item 1 of that document is decided by decision 7 and is implemented. The document is updated to match (15 Dec 2026).
 
 
 `AppspaceSessionListener` moves to `indeftly-appspace-eclipselink-core` (package `indeftly.appspace.eclipselink`). Its only framework dependency is EclipseLink (`SessionEventAdapter`, `Accessor`). It uses `AppspaceRequestContext` from core.

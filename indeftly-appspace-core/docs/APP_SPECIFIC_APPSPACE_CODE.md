@@ -1,6 +1,6 @@
 # App-specific appspace code
 
-Status: documentation of current code, 14 Dec 2026. Nothing here changes behaviour.
+Status: updated 15 Dec 2026 to record decision 7 and the store split. The samples are 14 Dec 2026 snapshots. Nothing here changes behaviour.
 
 This document covers the appspace-related code that is specific to this application (`webapp`), and the SQL and
 test scripts that go with it. It is the companion to `APPSPACE_CORE_EXTRACTION_PLAN.md`. The extraction plan decides
@@ -9,8 +9,8 @@ which classes move into `indeftly-appspace-core`, `indeftly-appspace-causeway-co
 the other modules depend on.
 
 The explained code samples are in `resources/app-specific/`. Each file there is a verbatim copy of the file at the
-source path shown, taken at the commit that adds this document. The source file is the one to change. Re-copy the
-sample when the source changes.
+source path shown, as it was on 14 Dec 2026, before the 15 Dec split. Paths are relative to the webapp, or to the module
+named in the row where the class has moved. The samples are not re-copied. Change the live source, not the sample.
 
 ## 1. Index
 
@@ -19,19 +19,19 @@ the class. Items marked "not assigned" are open decisions. See section 3.
 
 | Item | Source | Sample | Planned home |
 |---|---|---|---|
-| Unattended job runner | `custom/auth/AppspaceJobRunner.java` | `java/AppspaceJobRunner.java.txt` | Not assigned (proposed: core) |
-| Job interaction port | `custom/auth/JobInteraction.java` | `java/JobInteraction.java.txt` | Not assigned (proposed: core, with the runner) |
+| Unattended job runner | `indeftly-appspace-core/.../job/AppspaceJobRunner.java` | `java/AppspaceJobRunner.java.txt` | Core, package `job` (decision 7) |
+| Job interaction port | `indeftly-appspace-core/.../job/JobInteraction.java` | `java/JobInteraction.java.txt` | Core, package `job` (decision 7) |
 | Causeway job interaction | `quartz/CausewayJobInteraction.java` | `java/CausewayJobInteraction.java.txt` | App (Causeway-bound) |
 | Sample job | `quartz/job/SampleJob.java` | `java/SampleJob.java.txt` | App |
 | Job scheduler | `quartz/QuartzModule.java` | `java/QuartzModule.java.txt` | App |
-| Admin UI selection (model) | `custom/auth/AdminAppspaceSelection.java` | `java/AdminAppspaceSelection.java.txt` | Not assigned (proposed: core) |
-| Admin UI selection filter | `custom/auth/AdminAppspaceFilter.java` | `java/AdminAppspaceFilter.java.txt` | Not assigned (proposed: core) |
-| Admin UI selection page | `custom/auth/AdminAppspaceSelectPage.java` | `java/AdminAppspaceSelectPage.java.txt` | `CausewayAdminAppspaceSelectPage` (causeway-core) |
-| Admin UI selection wiring | `custom/auth/AdminAppspaceSelectionInitializer.java` | `java/AdminAppspaceSelectionInitializer.java.txt` | `CausewayAdminAppspaceSelectionInitializer` (causeway-core) |
-| GraphQL verified-user copy | `custom/auth/GraphQlVerifiedUserInterceptor.java` | `java/GraphQlVerifiedUserInterceptor.java.txt` | Not assigned (proposed: causeway-core, it needs spring-graphql) |
+| Admin UI selection (model) | `indeftly-appspace-core/.../admin/AdminAppspaceSelection.java` | `java/AdminAppspaceSelection.java.txt` | Core, package `admin` (decision 7) |
+| Admin UI selection filter | `indeftly-appspace-core/.../filter/AdminAppspaceFilter.java` | `java/AdminAppspaceFilter.java.txt` | Core, package `filter` (decision 7) |
+| Admin UI selection page | `indeftly-appspace-causeway-core/.../causeway/admin/CausewayAdminAppspaceSelectPage.java` | `java/AdminAppspaceSelectPage.java.txt` | `CausewayAdminAppspaceSelectPage` (causeway module, done 15 Dec 2026) |
+| Admin UI selection wiring | `indeftly-appspace-causeway-core/.../causeway/admin/CausewayAdminAppspaceSelectionInitializer.java` | `java/AdminAppspaceSelectionInitializer.java.txt` | `CausewayAdminAppspaceSelectionInitializer` (causeway module, done 15 Dec 2026) |
+| GraphQL verified-user copy | `custom/auth/GraphQlVerifiedUserInterceptor.java` | `java/GraphQlVerifiedUserInterceptor.java.txt` | App, stays in webapp (decision 7; needs spring-graphql) |
 | Sample REST endpoint | `custom/restapi/CustomController.java` | `java/CustomController.java.txt` | App |
 | Module marker | `custom/CustomModule.java` | `java/CustomModule.java.txt` | App |
-| EclipseLink connection context | `custom/appspace/AppspaceSessionListener.java` | `java/AppspaceSessionListener.java.txt` | `indeftly-appspace-eclipselink-core` |
+| EclipseLink connection context | `indeftly-appspace-eclipselink-core/.../eclipselink/AppspaceSessionListener.java` | `java/AppspaceSessionListener.java.txt` | `indeftly-appspace-eclipselink-core` (done 15 Dec 2026) |
 | Job role provisioning | `db/migration/POSTGRESQL/V2026.12.12.11.05__…sql` | `sql/V2026.12.12.11.05__…sql` | App (Flyway, this database) |
 | Job role grant | `db/migration/POSTGRESQL/V2026.12.12.11.10__…sql` | `sql/V2026.12.12.11.10__…sql` | App (Flyway, this database) |
 | Appspace provisioning | `db/postgres/appspace-provision.sql` | `sql/appspace-provision.sql` | App (DB operations) |
@@ -40,8 +40,8 @@ the class. Items marked "not assigned" are open decisions. See section 3.
 | Break-glass fix | `db/postgres/break-glass-fix.sql` | `sql/break-glass-fix.sql` | App (DB operations) |
 | Setup runner | `db/postgres/setup.sh` | `scripts/setup.sh` | App (DB operations) |
 | Per-appspace generator | `db/postgres/appspace-generate.sh` | `scripts/appspace-generate.sh` | App (DB operations) |
-| Test: job runner | `test/.../AppspaceJobRunner_Test.java` | `java/AppspaceJobRunner_Test.java.txt` | Moves with the class |
-| Test: session listener | `test/.../AppspaceSessionListener_Test.java` | `java/AppspaceSessionListener_Test.java.txt` | Moves with the class |
+| Test: job runner | `indeftly-appspace-core/src/test/.../job/AppspaceJobRunner_Test.java` | `java/AppspaceJobRunner_Test.java.txt` | Core (moved with the class) |
+| Test: session listener | `indeftly-appspace-eclipselink-core/src/test/.../AppspaceSessionListener_Test.java` | `java/AppspaceSessionListener_Test.java.txt` | EclipseLink module (moved with the class) |
 | Live test fixtures | `docs/test-evidence/2026-12-14-session-and-client-api/` | `scripts/mk.py`, `scripts/start-app.sh` | App (test only) |
 | Live test scripts | same folder | `scripts/bearer-cookie-test.sh`, `admin-cookie-test.sh`, `cookie-reuse-test.sh`, `fixation-test.sh`, `idle-test.sh` | App (test only) |
 
@@ -121,13 +121,13 @@ every request.
 The model. `select` checks the user is unlocked, the appspace exists, the user is a member, and the appspace is
 `ACTIVE`. It writes GRANTED or REFUSED to the audit trail under `admin:select`. `stillAllowed` re-runs the same checks
 on a stored selection and writes REFUSED with "selection ended: ..." when it fails. This class imports only core
-types. It is a candidate for the core library (not assigned in the extraction plan).
+types. It is in core (package `admin`, decision 7).
 
 ### 3.2 `AdminAppspaceFilter` (`java/AdminAppspaceFilter.java.txt`)
 
 A servlet filter at `@Order(HIGHEST_PRECEDENCE + 10)`. It calls `stillAllowed` on every request that has a selection.
 A selection that fails is removed from the session, so the session is unbound from that request on. This is how a
-revoked membership ends the Admin UI selection at the next request. Like 3.1, it is a candidate for core.
+revoked membership ends the Admin UI selection at the next request. It is in core (package `filter`, decision 7).
 
 ### 3.3 `AdminAppspaceSelectPage` and `AdminAppspaceSelectionInitializer`
 
@@ -180,8 +180,8 @@ A marker `@Configuration @ComponentScan` that `AppManifest` lists. It exists so 
 An EclipseLink `SessionEventAdapter`. On each connection acquired from the pool, it sets `app.current_appspace` (the
 verified appspace, or `eclipselink.appspace.default-id`) and `search_path`, both with `set_config(..., false)`. It resets
 them on release. If it cannot set the appspace, it fails closed. It is registered by
-`eclipselink.session-event-listener` in `config/application-POSTGRESQL.properties`. Planned home:
-`indeftly-appspace-eclipselink-core`.
+`eclipselink.session-event-listener` in `config/application-POSTGRESQL.properties`. Home:
+`indeftly-appspace-eclipselink-core` (done 15 Dec 2026).
 
 Configuration:
 
@@ -208,7 +208,7 @@ scripts in this document are copies. The originals are the ones that ran.
 | `fixation-test.sh` | A client-chosen `JSESSIONID` is replaced at login | regenerated: yes on both |
 | `idle-test.sh` | Session ID changes at login; idle expiry after `WAIT` seconds (default 75 on a 60 s app) | 38082: redirect to `/wicket/signin` after 75 s |
 
-The 15-minute idle re-run is deferred. See the plan, section 4B deferred decisions.
+The 15-minute idle re-run is deferred. See the plan, section 6, item 5.
 
 Secrets: the scripts read the throwaway login password from `/tmp/b4/throwaway-login.pw` and the datasource password
 from an env file. No value is in the repository.
@@ -223,10 +223,9 @@ from an env file. No value is in the repository.
 
 ## 8. Open items
 
-1. **Not assigned.** `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection`, `AdminAppspaceFilter` and
-   `GraphQlVerifiedUserInterceptor` are not in the extraction plan. The first three have only core types, so they
-   belong in core. The filter needs Spring Web only. The interceptor needs spring-graphql. Decide before step 2 of
-   the extraction plan.
+1. **Resolved by decision 7 (15 Dec 2026).** `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and
+   `AdminAppspaceFilter` are in core, because they use only core types. `GraphQlVerifiedUserInterceptor` stays in the
+   webapp, because it needs spring-graphql, which core does not allow.
 2. **Expiry on the Admin UI** (section 3.3). Needs a decision: add the `valid_until` and grace check to
    `AdminAppspaceSelection.refusal`, or accept it with a stated reason.
 3. **Job permissions.** Only `SimpleObjects#listAll` is granted. Any new job needs its own migration.
