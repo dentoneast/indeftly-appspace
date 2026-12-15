@@ -27,7 +27,8 @@ Dependency direction: the Causeway and EclipseLink modules depend on core. Core 
 | Class | Notes |
 |---|---|
 | `AppspaceAccessStore` (interface and nested types) | Store contract |
-| `JdbcAppspaceAccessStore` | Calls the `appspaces_control` functions |
+| `JdbcAppspaceAccessStore` | Calls the `appspaces_control` functions. The unlocked-user check comes from the `UnlockedUserCheck` port (new in 15 Dec 2026 split) |
+| `UnlockedUserCheck` | Port: is the user known and unlocked. Core supplies no implementation; startup fails without one, unless the app supplies its own `AppspaceAccessStore` |
 | `AppspaceAccessGate` | Membership, status, expiry and grace decision |
 | `AppspaceRequestContext` | ThreadLocal, cleared in `finally` |
 | `BearerTokenVerifier` | RS256 verification against JWKS |
@@ -50,6 +51,7 @@ Each Causeway-aware class extends or wires a core type. The core type keeps the 
 | `CausewayBearerTokenAuthenticationStrategy` | `BearerTokenFilter` (verified user attribute) | Bridges the verified user to Causeway authentication. Returns `null` for non-bearer requests |
 | `CausewayBearerAuthenticator`, `CausewayBearerAuthenticationRequest` | `AppspaceAccessGate` | Identity mapping (exact, case-sensitive match to `username`). Refused users produce no identity |
 | `CausewayAppspaceAuthorizor` and `CausewayAppspaceAuthorizorConfig` | `AppspaceAccessStore` | Secman answer plus membership on the bound appspace |
+| `CausewaySecmanUnlockedUserCheck` and `CausewayUnlockedUserConfig` | `UnlockedUserCheck` (core port) | Secman `applicationuser` lookup, `UNLOCKED` only. Moved out of core in the 15 Dec 2026 split |
 | `CausewayAdminUiGateFilter` | `AdminUiGateFilter` | Ties the `ADMIN_UI` profile gate to Wicket |
 | `CausewayGraphQlUserMementoProvider` | `AppspaceRequestContext` | Causeway user memento from the bound appspace |
 | `CausewaySecmanAuthenticatorConfig` | none | Causeway configuration |
@@ -244,7 +246,7 @@ Decisions 1 to 9 are all decided (section 3). These items are still open:
 
 1. **Configuration key rename** (decision 4): `indeftly.appspace.*`. Follow-up with its own tests. It changes deployed configuration.
 2. **`AdminUiGateFilter` profile name** is the constant `ADMIN_UI`. Section 2.1 says it should be configurable. Phase 1 leftover.
-3. **`JdbcAppspaceAccessStore` Causeway table.** It queries `causewayextsecman.applicationuser`, so core is not framework-neutral. Phase 1 leftover. Fix by making the table or schema configurable, or by moving the query to Causeway.
+3. **`JdbcAppspaceAccessStore` Causeway table.** Resolved 15 Dec 2026 (uncommitted, tests green: core 73, causeway 29). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three `appspaces_control` methods. Not yet checked against a live Postgres run.
 4. **`CausewayJobInteraction`** (webapp `domainapp.webapp.quartz`) is Causeway-bound but is not listed in 2.2. Decide whether it moves to `indeftly-appspace-causeway-core`.
 5. **Idle-expiry live test** was not re-run on 15 Dec. It needs a separate 60-second app.
 6. **Listener live check.** No check of `app.current_appspace` and `search_path` on the connection was recorded for Phase 4 or 5.

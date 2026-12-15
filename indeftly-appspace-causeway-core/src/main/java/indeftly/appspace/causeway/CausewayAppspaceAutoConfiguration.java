@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Import;
 
 import indeftly.appspace.AppspaceAutoConfiguration;
 import indeftly.appspace.causeway.access.CausewayAppspaceAuthorizorConfig;
+import indeftly.appspace.causeway.access.CausewayUnlockedUserConfig;
 import indeftly.appspace.causeway.admin.CausewayAdminAppspaceSelectionConfig;
 import indeftly.appspace.causeway.auth.CausewayBearerAuthenticatorConfig;
 
@@ -28,6 +29,7 @@ import indeftly.appspace.causeway.auth.CausewayBearerAuthenticatorConfig;
 @Import({
         CausewayBearerAuthenticatorConfig.class,
         CausewayAppspaceAuthorizorConfig.class,
+        CausewayUnlockedUserConfig.class,
         CausewayAdminAppspaceSelectionConfig.class })
 @ComponentScan("indeftly.appspace.causeway.context")
 public class CausewayAppspaceAutoConfiguration {

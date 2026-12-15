@@ -2,6 +2,7 @@ package indeftly.appspace;
 
 import javax.sql.DataSource;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -11,6 +12,7 @@ import org.springframework.core.env.Environment;
 import indeftly.appspace.access.AppspaceAccessGate;
 import indeftly.appspace.access.AppspaceAccessStore;
 import indeftly.appspace.access.JdbcAppspaceAccessStore;
+import indeftly.appspace.access.UnlockedUserCheck;
 import indeftly.appspace.auth.BearerTokenVerifier;
 import indeftly.appspace.filter.AdminAppspaceFilter;
 import indeftly.appspace.filter.AdminUiGateFilter;
@@ -28,10 +30,21 @@ import indeftly.appspace.job.JobInteraction;
 @AutoConfiguration
 public class AppspaceAutoConfiguration {
 
+    /**
+     * Requires a {@link UnlockedUserCheck} bean (provided by {@code indeftly-appspace-causeway-core} for Causeway and
+     * Secman), unless the application supplies its own {@link AppspaceAccessStore}. Startup fails otherwise, so no user
+     * can be treated as unlocked by default.
+     */
     @Bean
     @ConditionalOnMissingBean
-    public AppspaceAccessStore appspaceAccessStore(final DataSource dataSource) {
-        return new JdbcAppspaceAccessStore(dataSource);
+    public AppspaceAccessStore appspaceAccessStore(final DataSource dataSource,
+            final ObjectProvider<UnlockedUserCheck> unlockedUsers) {
+        final UnlockedUserCheck check = unlockedUsers.getIfAvailable();
+        if (check == null) {
+            throw new IllegalStateException("No UnlockedUserCheck bean. Provide one, for example with"
+                    + " indeftly-appspace-causeway-core on a Causeway application, or supply your own AppspaceAccessStore.");
+        }
+        return new JdbcAppspaceAccessStore(dataSource, check);
     }
 
     @Bean

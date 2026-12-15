@@ -14,22 +14,23 @@ import org.springframework.jdbc.core.ResultSetExtractor;
 /**
  * PostgreSQL implementation of {@link AppspaceAccessStore}, over the runtime datasource.
  * Membership and audit access go through the SECURITY DEFINER functions in {@code appspaces_control}.
+ * <p>
+ * The unlocked-user check is not a query here. It comes from the {@link UnlockedUserCheck} port, so this class does not
+ * depend on any application's user table.
  */
 public class JdbcAppspaceAccessStore implements AppspaceAccessStore {
 
     private final JdbcTemplate jdbc;
+    private final UnlockedUserCheck unlockedUsers;
 
-    public JdbcAppspaceAccessStore(final DataSource dataSource) {
+    public JdbcAppspaceAccessStore(final DataSource dataSource, final UnlockedUserCheck unlockedUsers) {
         this.jdbc = new JdbcTemplate(dataSource);
+        this.unlockedUsers = unlockedUsers;
     }
 
     @Override
     public boolean isUnlockedUser(final String username) {
-        return Boolean.TRUE.equals(jdbc.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM causewayextsecman.applicationuser"
-                        + " WHERE username = ? AND status = 'UNLOCKED')",
-                Boolean.class,
-                username));
+        return unlockedUsers.isUnlocked(username);
     }
 
     @Override

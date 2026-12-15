@@ -20,6 +20,7 @@ Framework-neutral appspace and bearer-auth logic. Phases 1 and 2 of the appspace
 | `indeftly.appspace.access` | `AppspaceAccessGate` | Membership, status, expiry and grace decision |
 | `indeftly.appspace.access` | `AppspaceAccessStore` | Store contract and nested types (`AppspaceAccess`, `AuditEntry`, `Outcome`) |
 | `indeftly.appspace.access` | `JdbcAppspaceAccessStore` | Calls the `appspaces_control` functions over JDBC |
+| `indeftly.appspace.access` | `UnlockedUserCheck` | Port: whether the user exists and is unlocked (implemented by the Causeway module) |
 | `indeftly.appspace.admin` | `AdminAppspaceSelection` | Admin UI appspace selection model |
 | `indeftly.appspace.job` | `AppspaceJobRunner` | Runs work in one appspace as the job identity |
 | `indeftly.appspace.job` | `JobInteraction` | Port for the job's interaction |
@@ -41,7 +42,7 @@ No class in this module is a Spring component. `AppspaceAutoConfiguration` (regi
 
 ## Tests
 
-69 tests, all passing (`mvn -B test`):
+73 tests, all passing (`mvn -B test`):
 
 | Test | Tests |
 |---|---|
@@ -52,6 +53,8 @@ No class in this module is a Spring component. `AppspaceAutoConfiguration` (regi
 | `AdminUiGateFilter_Test` | 3 |
 | `AppspaceJobRunner_Test` | 8 |
 | `AdminAppspaceSelection_Test` | 7 |
+| `AppspaceAutoConfiguration_Test` | 3 |
+| `JdbcAppspaceAccessStore_Test` | 1 |
 
 Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_Test`, both against
 `BearerTokenAuthenticationStrategy`) are not copied. They need Causeway and move with the Causeway module in Phase 3.
@@ -66,8 +69,9 @@ Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_
 
 ## Open items
 
-- `JdbcAppspaceAccessStore` queries `causewayextsecman.applicationuser`, which is a Causeway table. This couples the
-  "neutral" store to Causeway's schema. It is copied as is (no behaviour change) and needs a decision before Phase 2.
+- Resolved (15 Dec 2026): `JdbcAppspaceAccessStore` no longer queries Secman's table. Its unlocked-user check comes from
+  the `UnlockedUserCheck` port, implemented in `indeftly-appspace-causeway-core`. Core's auto-configuration needs one
+  `UnlockedUserCheck` bean, or the application's own `AppspaceAccessStore`, and fails at startup without either.
 - `AdminUiGateFilter` profile name is still hard-coded (`ADMIN_UI`). The plan (2.1) asks for it to be configurable. Not done in Phase 1.
 - Configuration keys are unchanged (decision 4): `causeway.auth.bearer.*`, `domainapp.cookies.secure`, and the
   `domainapp.admin.selectedAppspace` session attribute.

@@ -7,6 +7,8 @@ import static org.mockito.Mockito.mock;
 
 import java.util.Arrays;
 
+import javax.sql.DataSource;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -28,6 +30,7 @@ import org.apache.causeway.extensions.secman.integration.authenticator.Authentic
 import org.apache.causeway.viewer.graphql.applib.auth.UserMementoProvider;
 
 import indeftly.appspace.access.AppspaceAccessStore;
+import indeftly.appspace.access.UnlockedUserCheck;
 
 /**
  * Phase 3 gate: the Causeway auto-configuration and Secman's own auto-configuration load together. Secman's password
@@ -38,9 +41,15 @@ class CausewayAppspaceAutoConfiguration_Test {
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(CausewayAppspaceAutoConfiguration.class))
             .withBean(AppspaceAccessStore.class, () -> mock(AppspaceAccessStore.class))
+            .withBean(DataSource.class, () -> mock(DataSource.class))
             .withBean(ApplicationUserRepository.class, () -> mock(ApplicationUserRepository.class))
             .withBean(UserService.class, () -> mock(UserService.class))
             .withUserConfiguration(SecmanImport.class, SecmanStubs.class, CausewayDefaultsStub.class);
+
+    @Test
+    void exactlyOneUnlockedUserCheck() {
+        runner.run(context -> assertEquals(1, context.getBeansOfType(UnlockedUserCheck.class).size()));
+    }
 
     /**
      * Exactly two {@code Authenticator} beans: Secman's own password authenticator (registered once, by Secman) and the
