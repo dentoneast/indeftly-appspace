@@ -136,8 +136,15 @@ are deleted from `causeway-app-simplemultitenancy/webapp`, and imports point at 
 auto-configured by `AppspaceAutoConfiguration`, with `@ConditionalOnMissingBean` on each bean. The webapp component
 scan needed no change, because the moved classes are no longer in `domainapp.webapp`. Two bridge tests stay in the webapp.
 Counts: core 69 plus webapp 40 (38 webapp tests plus 2 bridge tests) = 109, all passing. Changes are uncommitted on branch
-`extract-core`. Not verified in this phase: starting the application context against a database (webapp-tests).
-Core also changed: `AppspaceAccessStore.AppspaceAccess(boolean, String)` is public, for the webapp tests.
+`extract-core`. Core also changed: `AppspaceAccessStore.AppspaceAccess(boolean, String)` is public, for the webapp tests.
+
+Database run (14 Dec 2026): the webapp started against the compose Postgres (`localhost:15433`, database
+`simplemultitenancy`) with profile `POSTGRESQL`. The runtime role `appuser_runtime` served the app and `appuser_migrator`
+ran Flyway. Startup took about 15 seconds. Live checks on port 8081: `/` returns 200, `/restful/` returns 401 without a
+token, `/wicket/` returns 404. Bearer auth is unconfigured (no JWKS URI, issuer or audience), so every bearer token is
+refused. Webapp suite: 40 tests, 0 failures, BUILD SUCCESS. The suite does not boot a Spring context, so it does not
+exercise Postgres. Open: an earlier start log showed EclipseLink SQL errors against H2 (`Column "name" not found`) and a
+503 on `/restful/`. The current log at `/tmp/webapp-postgres-run.log` shows neither, so this needs a clean re-run to confirm.
 
 ### Phase 3: Causeway module (step 4)
 
