@@ -34,7 +34,7 @@ Dependency direction: the Causeway and EclipseLink modules depend on core. Core 
 | `BearerTokenVerifier` | RS256 verification against JWKS |
 | `BearerTokenFilter` | Sets `VERIFIED_USER_ATTR`, binds appspace, writes audit rows. Holds the logic; no Causeway types |
 | `AppCookieAttributesFilter` | Cookie flags |
-| `AdminUiGateFilter` | Profile name is still the constant `ADMIN_UI`, not configurable. Open, see section 6 |
+| `AdminUiGateFilter` | Profile name defaults to `ADMIN_UI` and is configurable with `indeftly.appspace.admin-ui.profile` (resolved 15 Dec 2026, section 6, item 2) |
 | `AdminAppspaceSelection`, `AdminAppspaceFilter` | Admin UI appspace selection and per-request re-check (packages `admin`, `filter`; decision 7) |
 | `AppspaceJobRunner`, `JobInteraction` | Unattended job work in one appspace (package `job`; decision 7) |
 
@@ -124,7 +124,7 @@ Gate: core tests pass. The webapp is unchanged. Passed (14 Dec 2026): 69 tests, 
 Done: the parent POM and the three modules exist, with READMEs. Two bridge tests (`AdminUiGateFilter_Test`,
 `BearerTokenFilter_Test`) that need Causeway were held back for Phase 3. Phase 3 kept them in the webapp. The gate
 tests for `AdminUiGateFilter` are in core. The 109-test count reconciles as 69 in core plus 2 held back plus 38 in the webapp.
-Still open from Phase 1: `AdminUiGateFilter` still has the constant `ADMIN_UI`. See section 6, item 2. The Causeway table
+Still open from Phase 1: none. The `AdminUiGateFilter` profile name was made configurable on 15 Dec 2026 (section 6, item 2). The Causeway table
 query in `JdbcAppspaceAccessStore` was resolved on 15 Dec 2026 (section 6, item 3).
 
 ### Phase 2: Webapp adopts core (steps 2 and 3) — DONE
@@ -233,7 +233,8 @@ the old `domainapp.webapp.custom` classes are removed from the file list. Dated 
 
 Key rename from decision 4, done 15 Dec 2026 for the Spring-bound keys. `indeftly.appspace.auth.{jwk-set-uri,issuer,audience}`
 and `indeftly.appspace.cookies.secure` replace the former keys, which still work as a fallback when the new key is unset.
-Tests: core `AppspaceConfigurationKeys_Test` (9), webapp `CookieSecureConfig_Test` (5). The `eclipselink.*` listener keys
+New key without a former key: `indeftly.appspace.admin-ui.profile` (default `ADMIN_UI`) sets the Spring profile that enables `/wicket`.
+Tests: core `AppspaceConfigurationKeys_Test` (11), webapp `CookieSecureConfig_Test` (5). The `eclipselink.*` listener keys
 are not moved, because Causeway forwards only `eclipselink.*` into the session (decision 4). The live checks were re-run
 with the new keys on 15 Dec 2026: bearer 16/16, cookie reuse 11/11, admin matches. Results are in
 `docs/test-evidence/2026-12-15-rename-live-checks/`.
@@ -250,7 +251,7 @@ with the new keys on 15 Dec 2026: bearer 16/16, cookie reuse 11/11, admin matche
 Decisions 1 to 9 are all decided (section 3). These items are still open:
 
 1. ~~**Configuration key rename** (decision 4)~~: resolved 15 Dec 2026 for the Spring-bound keys, with tests (see Phase 5). The `eclipselink.*` listener keys stay, pending a bridge; see decision 4.
-2. **`AdminUiGateFilter` profile name** is the constant `ADMIN_UI`. Section 2.1 says it should be configurable. Phase 1 leftover.
+2. ~~**`AdminUiGateFilter` profile name**~~ Resolved 15 Dec 2026: the profile name is configurable with `indeftly.appspace.admin-ui.profile`. The default is `ADMIN_UI`, so no deployment changes. Core tests: `AdminUiGateFilter_Test` (6) and `AppspaceConfigurationKeys_Test` (11).
 3. ~~**`JdbcAppspaceAccessStore` Causeway table.**~~ Resolved 15 Dec 2026 (commit `1fce79c`; tests green: core 73, causeway 29, webapp 8). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three `appspaces_control` methods. Checked live on 15 Dec after the split (see Phase 5).
 4. ~~**`CausewayJobInteraction`**~~ Resolved 15 Dec 2026: moved to `indeftly-appspace-causeway-core` (package `indeftly.appspace.causeway.job`), listed in 2.2, decision 9. The webapp copy was deleted. Causeway-core tests pass (33 including the bridge tests) and the webapp suite passes (13 tests).
 5. ~~**Idle-expiry live test**~~ Resolved 15 Dec 2026 with a 60-second app on port 38082: session expired after 75 s idle, as on 14 Dec (`2026-12-15-idle-expiry-live-check/`). The 15-minute default is still not waited out (security document, section 11).

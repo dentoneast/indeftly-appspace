@@ -16,6 +16,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import indeftly.appspace.access.UnlockedUserCheck;
 import indeftly.appspace.auth.BearerTokenVerifier;
+import indeftly.appspace.filter.AdminUiGateFilter;
 import indeftly.appspace.filter.AppCookieAttributesFilter;
 import indeftly.appspace.job.JobInteraction;
 
@@ -111,6 +112,33 @@ class AppspaceConfigurationKeys_Test {
     @Test
     void secureIsOffWhenNeitherCookiesKeyIsSet() {
         runner.run(context -> assertThat(secureFlag(context.getBean(AppCookieAttributesFilter.class))).isFalse());
+    }
+
+    @Test
+    void adminUiProfileDefaultsToAdminUi() {
+        runner.withPropertyValues("spring.profiles.active=ADMIN_UI")
+                .run(context -> assertThat(wicketStatus(context.getBean(AdminUiGateFilter.class))).isEqualTo(200));
+        runner.withPropertyValues("spring.profiles.active=ops-admin")
+                .run(context -> assertThat(wicketStatus(context.getBean(AdminUiGateFilter.class))).isEqualTo(404));
+    }
+
+    @Test
+    void adminUiProfileKeySetsTheProfileName() {
+        runner.withPropertyValues("indeftly.appspace.admin-ui.profile=ops-admin", "spring.profiles.active=ops-admin")
+                .run(context -> assertThat(wicketStatus(context.getBean(AdminUiGateFilter.class))).isEqualTo(200));
+        runner.withPropertyValues("indeftly.appspace.admin-ui.profile=ops-admin", "spring.profiles.active=ADMIN_UI")
+                .run(context -> assertThat(wicketStatus(context.getBean(AdminUiGateFilter.class))).isEqualTo(404));
+    }
+
+    /** Status the gate returns for {@code /wicket/}. */
+    private static int wicketStatus(final AdminUiGateFilter filter) {
+        try {
+            var response = new MockHttpServletResponse();
+            filter.doFilter(new MockHttpServletRequest("GET", "/wicket/"), response, (req, res) -> { });
+            return response.getStatus();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Runs the filter over a response that receives a cookie and returns the Secure flag it set. */

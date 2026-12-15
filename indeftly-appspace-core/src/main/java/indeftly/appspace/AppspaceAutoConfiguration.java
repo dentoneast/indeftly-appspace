@@ -42,6 +42,8 @@ public class AppspaceAutoConfiguration {
     public static final String AUDIENCE = "indeftly.appspace.auth.audience";
     /** Sets the {@code Secure} cookie attribute. Replaces {@code domainapp.cookies.secure}. */
     public static final String COOKIES_SECURE = "indeftly.appspace.cookies.secure";
+    /** Spring profile that enables the Wicket Admin UI. Default {@code ADMIN_UI}. */
+    public static final String ADMIN_UI_PROFILE = "indeftly.appspace.admin-ui.profile";
 
     /** Former key, read only when {@link #ISSUER} is unset. */
     static final String LEGACY_ISSUER = "causeway.auth.bearer.issuer";
@@ -92,8 +94,10 @@ public class AppspaceAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public AdminUiGateFilter adminUiGateFilter(final Environment environment) {
-        return new AdminUiGateFilter(environment);
+    public AdminUiGateFilter adminUiGateFilter(
+            @Value("${" + ADMIN_UI_PROFILE + ":" + AdminUiGateFilter.DEFAULT_ADMIN_UI_PROFILE + "}") final String profile,
+            final Environment environment) {
+        return new AdminUiGateFilter(environment, profile);
     }
 
     @Bean

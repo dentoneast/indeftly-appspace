@@ -2,6 +2,7 @@ package indeftly.appspace.filter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -13,11 +14,18 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class AdminUiGateFilter_Test {
 
     private static int status(final boolean adminUi, final String path) throws Exception {
+        return status(adminUi ? AdminUiGateFilter.DEFAULT_ADMIN_UI_PROFILE : null, null, path);
+    }
+
+    /** Activates {@code activeProfile} (if not null) and builds the filter for {@code profileName} (if not null). */
+    private static int status(final String activeProfile, final String profileName, final String path) throws Exception {
         var environment = new StandardEnvironment();
-        if (adminUi) {
-            environment.setActiveProfiles(AdminUiGateFilter.ADMIN_UI_PROFILE);
+        if (activeProfile != null) {
+            environment.setActiveProfiles(activeProfile);
         }
-        var filter = new AdminUiGateFilter(environment);
+        var filter = profileName == null
+                ? new AdminUiGateFilter(environment)
+                : new AdminUiGateFilter(environment, profileName);
         var response = new MockHttpServletResponse();
         var chainCalls = new AtomicInteger();
         filter.doFilter(new MockHttpServletRequest("GET", path), response, (req, res) -> chainCalls.incrementAndGet());
@@ -45,6 +53,23 @@ class AdminUiGateFilter_Test {
         assertEquals(200, status(false, "/restful/objects/x"));
         assertEquals(200, status(false, "/wicketish"));
         assertEquals(200, status(false, "/"));
+    }
+
+    @Test
+    void aConfiguredProfileNameEnablesWicket() throws Exception {
+        assertEquals(200, status("ops-admin", "ops-admin", "/wicket/"));
+    }
+
+    @Test
+    void aConfiguredProfileNameIgnoresTheDefaultName() throws Exception {
+        assertEquals(404, status("ADMIN_UI", "ops-admin", "/wicket/"));
+    }
+
+    @Test
+    void aBlankProfileNameIsRejected() {
+        var environment = new StandardEnvironment();
+        assertThrows(IllegalArgumentException.class, () -> new AdminUiGateFilter(environment, " "));
+        assertThrows(IllegalArgumentException.class, () -> new AdminUiGateFilter(environment, null));
     }
 
 }

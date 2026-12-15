@@ -47,7 +47,7 @@ Last recorded results (15 Dec 2026, after the store split):
 
 | Suite | Result |
 |---|---|
-| `indeftly-appspace-core` | 73 tests passed |
+| `indeftly-appspace-core` | 87 tests passed |
 | `indeftly-appspace-causeway-core` | 29 tests passed |
 | `causeway-app-simplemultitenancy/webapp` (`mvn -B test`) | 8 tests passed |
 
@@ -58,7 +58,7 @@ Live checks against Postgres are recorded in `indeftly-appspace-core/docs/test-e
 These are tracked in section 6 of the plan:
 
 1. Configuration key rename to `indeftly.appspace.*` (decision 4). Needs its own tests.
-2. `AdminUiGateFilter` profile name is still the constant `ADMIN_UI`. Section 2.1 says it should be configurable.
+2. ~~`AdminUiGateFilter` profile name~~ Resolved 15 Dec 2026: configurable with `indeftly.appspace.admin-ui.profile` (default `ADMIN_UI`).
 3. ~~`CausewayJobInteraction`~~ Resolved 15 Dec 2026: moved to `indeftly-appspace-causeway-core` (`indeftly.appspace.causeway.job`).
 4. Idle-expiry live test has not been re-run. It needs a separate app with a 60-second expiry.
 5. Listener live check: no record yet of `app.current_appspace` and `search_path` being set on the connection.

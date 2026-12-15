@@ -15,7 +15,7 @@ Framework-neutral appspace and bearer-auth logic. Phases 1 and 2 of the appspace
 | `indeftly.appspace.auth` | `BearerTokenVerifier` | RS256 verification against the JWKS |
 | `indeftly.appspace.filter` | `BearerTokenFilter` | Entry point for client requests: verifies, gates, audits, binds |
 | `indeftly.appspace.filter` | `AppCookieAttributesFilter` | Cookie flags (`SameSite`, `HttpOnly`, `Secure`) |
-| `indeftly.appspace.filter` | `AdminUiGateFilter` | Hides `/wicket` unless the `ADMIN_UI` profile is active |
+| `indeftly.appspace.filter` | `AdminUiGateFilter` | Hides `/wicket` unless the Admin UI profile is active (default `ADMIN_UI`) |
 | `indeftly.appspace.filter` | `AdminAppspaceFilter` | Re-checks the Admin UI appspace selection on each request |
 | `indeftly.appspace.access` | `AppspaceAccessGate` | Membership, status, expiry and grace decision |
 | `indeftly.appspace.access` | `AppspaceAccessStore` | Store contract and nested types (`AppspaceAccess`, `AuditEntry`, `Outcome`) |
@@ -37,6 +37,7 @@ No class in this module is a Spring component. `AppspaceAutoConfiguration` (regi
 - `indeftly.appspace.auth.jwk-set-uri`, `indeftly.appspace.auth.issuer`, `indeftly.appspace.auth.audience`
   (the verifier refuses every token when any is unset)
 - `indeftly.appspace.cookies.secure` (default `false`)
+- `indeftly.appspace.admin-ui.profile` (default `ADMIN_UI`): the Spring profile that enables `/wicket`. Blank values are rejected.
 
 The former keys `causeway.auth.bearer.{jwk-set-uri,issuer,audience}` and `domainapp.cookies.secure` are still read when
 the new key is unset. A new key always wins. The `eclipselink.*` keys for the session listener are unchanged (see the
@@ -46,7 +47,7 @@ extraction plan, decision 4).
 
 ## Tests
 
-73 tests, all passing (`mvn -B test`):
+87 tests, all passing (`mvn -B test`):
 
 | Test | Tests |
 |---|---|
@@ -54,10 +55,11 @@ extraction plan, decision 4).
 | `BearerTokenVerifier_Test` | 12 |
 | `BearerTokenFilter_Test` | 19 |
 | `AppCookieAttributesFilter_Test` | 3 |
-| `AdminUiGateFilter_Test` | 3 |
+| `AdminUiGateFilter_Test` | 6 |
 | `AppspaceJobRunner_Test` | 8 |
 | `AdminAppspaceSelection_Test` | 7 |
 | `AppspaceAutoConfiguration_Test` | 3 |
+| `AppspaceConfigurationKeys_Test` | 11 |
 | `JdbcAppspaceAccessStore_Test` | 1 |
 
 Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_Test`, both against
@@ -76,7 +78,8 @@ Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_
 - Resolved (15 Dec 2026): `JdbcAppspaceAccessStore` no longer queries Secman's table. Its unlocked-user check comes from
   the `UnlockedUserCheck` port, implemented in `indeftly-appspace-causeway-core`. Core's auto-configuration needs one
   `UnlockedUserCheck` bean, or the application's own `AppspaceAccessStore`, and fails at startup without either.
-- `AdminUiGateFilter` profile name is still hard-coded (`ADMIN_UI`). The plan (2.1) asks for it to be configurable. Not done in Phase 1.
+- Resolved (15 Dec 2026): the `AdminUiGateFilter` profile name is configurable with `indeftly.appspace.admin-ui.profile`.
+  The default is still `ADMIN_UI`, so existing deployments do not change.
 - Configuration keys are unchanged (decision 4): `causeway.auth.bearer.*`, `domainapp.cookies.secure`, and the
   `domainapp.admin.selectedAppspace` session attribute.
 - Phase 2 is done: the webapp uses this module and its own copies are deleted (uncommitted in
