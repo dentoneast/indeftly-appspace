@@ -1,0 +1,52 @@
+# Phase 5 live checks, 15 Dec 2026
+# Throwaway postgres:17 on 127.0.0.1:36433 (db simplemultitenancy), runtime role appuser_runtime, migrator appuser_migrator.
+# Webapp exec jar built with -Dspring.profiles.active=POSTGRESQL; run with profiles POSTGRESQL,ADMIN_UI on port 38080.
+# JWKS on 127.0.0.1:8097 (throwaway RSA key). Seeded: sven (default + second), secman-admin (default), appspace second, acme (PENDING).
+
+## bearer-cookie-test.sh
+PASS | session login sven (302 expected)                              | 302   | 302
+PASS | session cookie present                                         | 1     | 1
+PASS | /custom: bearer sven(default) + cookie                         | 200   | 200
+PASS |   body has default-object-1                                    | 1     | 1
+PASS | /custom: bearer sven(second) + cookie                          | 200   | 200
+PASS |   body has no default-object-1 (isolated appspace)             | 0     | 0
+PASS | /custom: cookie only, no bearer                                | 401   | 401
+PASS | /custom: bearer alice(no membership) + sven cookie             | 403   | 403
+PASS | /custom: bearer sven(non-member appspace) + cookie             | 403   | 403
+PASS | /graphql: bearer sven(default) + cookie                        | 200   | 200
+PASS |   body has data                                                | 1     | 1
+PASS | /graphql: bearer sven(second) + cookie                         | 200   | 200
+PASS | /graphql: cookie only, no bearer                               | 401   | 401
+PASS | /graphql: malformed bearer + cookie                            | 401   | 401
+PASS | /restful/user: bearer sven(default) + cookie                   | 200   | 200
+PASS | /restful/user: cookie only, no bearer                          | 401   | 401
+
+PASS=16 FAIL=0
+
+## cookie-reuse-test.sh
+PASS | login sven once (302)                                              | 302          | 302
+PASS | /custom default token + reused cookie (200)                        | 200          | 200
+PASS |   default-object-1 visible                                         | 1            | 1
+PASS |   second-object-1 not visible                                      | 0            | 0
+PASS | /custom second token + reused cookie (200)                         | 200          | 200
+PASS |   second-object-1 visible                                          | 1            | 1
+PASS |   default-object-1 not visible                                     | 0            | 0
+PASS | /custom non-member appspace token + reused cookie (403)            | 403          | 403
+PASS | /custom reused cookie, no bearer (401)                             | 401          | 401
+PASS | default, second, default alternation (200 200 200)                 | 200 200 200  | 200 200 200
+PASS |   after alternation, default still sees only default objects       | 0            | 0
+cookie id unchanged by API calls: yes
+
+PASS=11 FAIL=0
+
+## admin-cookie-test.sh
+admin session login: 302 (302 expected)
+admin-bearer default | /custom 200 | /graphql 200
+admin-bearer second | /custom 403 | /graphql 403
+sven-bearer default | /custom 200 | /graphql 200
+
+## fixation-test.sh
+login: HTTP/1.1 302 
+fixed id sent: fixedattackerid0123456789ABCDEF
+id issued at login: 7FC784C2C8CE8AC6EA2079FD5450FD95
+regenerated: yes

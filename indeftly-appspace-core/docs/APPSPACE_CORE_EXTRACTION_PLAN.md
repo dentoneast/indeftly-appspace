@@ -1,6 +1,6 @@
 # Appspace core extraction plan
 
-Status: **Phases 0 to 4 DONE. Phase 5 not started.** Phase 3 live Postgres gate passed on 15 Dec 2026. Phase 4 gate passed on 15 Dec 2026. Date: 15 Dec 2026.
+Status: **Phases 0 to 5 DONE.** Phase 3 live Postgres gate passed on 15 Dec 2026. Phase 4 gate passed on 15 Dec 2026. Phase 5 live checks passed on 15 Dec 2026. Date: 15 Dec 2026.
 Goal: move the appspace and bearer-auth code into shared library projects so other applications can use it.
 
 Phase 1 created the three modules in `/home/dentoneast/Development/projects/indeftly/indeftly-appspace/`, with the
@@ -199,12 +199,32 @@ webapp copies are deleted, and `eclipselink.session-event-listener` now names `i
 Counts (`mvn install` and `mvn test`): core 69, causeway 24, eclipselink 12, webapp 8. Total 113, unchanged. Listener
 registration is by class name, so no bean ordering or duplicate-bean risk applies. No live Postgres run was done in this phase.
 
-### Phase 5: Verification and documentation (steps 6 and 7)
+### Phase 5: Verification and documentation (steps 6 and 7) — DONE
 
 - Re-run the live bearer, cookie and appspace checks. Results must match the 14 Dec evidence.
 - Update the plan and recipe docs with the new module layout.
 
-Gate: live checks match, and the docs describe the new layout.
+Gate: live checks match, and the docs describe the new layout. Passed (15 Dec 2026).
+
+Done: the webapp jar was built with `-Dspring.profiles.active=POSTGRESQL` on the Phase 4 tree and run with profiles
+`POSTGRESQL,ADMIN_UI` on port 38080 against a throwaway `postgres:17` (`127.0.0.1:36433`). The runtime role was
+`appuser_runtime`. The 14 Dec scripts ran unchanged. Results, saved in `docs/test-evidence/2026-12-15-phase5-live-checks/`:
+
+| Check | 14 Dec | 15 Dec |
+| --- | --- | --- |
+| `bearer-cookie-test.sh` | 16/16 | 16/16 |
+| `cookie-reuse-test.sh` | 11/11 | 11/11 |
+| `admin-cookie-test.sh` | matches | matches |
+| `fixation-test.sh` | regenerated: yes | regenerated: yes |
+
+The idle-expiry test was not re-run here. It needs a separate 60-second app, and the 14 Dec run used one on port 38082.
+
+Recipe: `causeway-app-simplemultitenancy/docs/MULTITENANCY_IMPLEMENTATION_RECIPE.md` now lists the new module layout, and
+the old `domainapp.webapp.custom` classes are removed from the file list. Dated entries keep their old class names.
+
+Not done in Phase 5: the configuration key rename from decision 4 (`indeftly.appspace.*`). The gate does not require it,
+and it changes deployed configuration, so it needs its own tests. It stays open as a follow-up. The keys are unchanged
+(`causeway.auth.bearer.*`, `domainapp.cookies.secure`, `eclipselink.*`), so the 15 Dec run used the current names.
 
 ## 5. Risks
 
