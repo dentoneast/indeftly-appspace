@@ -226,6 +226,8 @@ Done: the webapp jar was built with `-Dspring.profiles.active=POSTGRESQL` on the
 
 The idle-expiry test was not re-run here. It needs a separate 60-second app, and the 14 Dec run used one on port 38082.
 
+Re-run after the store split (15 Dec 2026, commit `1fce79c`, which moves the Secman unlocked check into `indeftly-appspace-causeway-core`). The same scripts and the same throwaway database were used against the rebuilt webapp. Results are in `docs/test-evidence/2026-12-15-split-rerun-live-checks/`: bearer 16/16, cookie reuse 11/11, admin matches 14 Dec, fixation regenerated. The app log has no errors. The pre-split run is kept in `2026-12-15-phase5-live-checks/`.
+
 Recipe: `causeway-app-simplemultitenancy/docs/MULTITENANCY_IMPLEMENTATION_RECIPE.md` now lists the new module layout, and
 the old `domainapp.webapp.custom` classes are removed from the file list. Dated entries keep their old class names.
 
@@ -246,7 +248,7 @@ Decisions 1 to 9 are all decided (section 3). These items are still open:
 
 1. **Configuration key rename** (decision 4): `indeftly.appspace.*`. Follow-up with its own tests. It changes deployed configuration.
 2. **`AdminUiGateFilter` profile name** is the constant `ADMIN_UI`. Section 2.1 says it should be configurable. Phase 1 leftover.
-3. **`JdbcAppspaceAccessStore` Causeway table.** Resolved 15 Dec 2026 (uncommitted, tests green: core 73, causeway 29). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three `appspaces_control` methods. Not yet checked against a live Postgres run.
+3. **`JdbcAppspaceAccessStore` Causeway table.** Resolved 15 Dec 2026 (commit `1fce79c`; tests green: core 73, causeway 29, webapp 8). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three `appspaces_control` methods. Checked live on 15 Dec after the split (see Phase 5).
 4. **`CausewayJobInteraction`** (webapp `domainapp.webapp.quartz`) is Causeway-bound but is not listed in 2.2. Decide whether it moves to `indeftly-appspace-causeway-core`.
 5. **Idle-expiry live test** was not re-run on 15 Dec. It needs a separate 60-second app.
 6. **Listener live check.** No check of `app.current_appspace` and `search_path` on the connection was recorded for Phase 4 or 5.
