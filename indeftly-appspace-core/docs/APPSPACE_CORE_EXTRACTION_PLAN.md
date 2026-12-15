@@ -33,7 +33,9 @@ Dependency direction: the Causeway and EclipseLink modules depend on core. Core 
 | `BearerTokenVerifier` | RS256 verification against JWKS |
 | `BearerTokenFilter` | Sets `VERIFIED_USER_ATTR`, binds appspace, writes audit rows. Holds the logic; no Causeway types |
 | `AppCookieAttributesFilter` | Cookie flags |
-| `AdminUiGateFilter` | Profile name made configurable, so it is framework-neutral |
+| `AdminUiGateFilter` | Profile name is still the constant `ADMIN_UI`, not configurable. Open, see section 6 |
+| `AdminAppspaceSelection`, `AdminAppspaceFilter` | Admin UI appspace selection and per-request re-check (packages `admin`, `filter`; decision 7) |
+| `AppspaceJobRunner`, `JobInteraction` | Unattended job work in one appspace (package `job`; decision 7) |
 
 Tests that move with them: `AppspaceAccessGate_Test`, `BearerTokenVerifier_Test`, and the parts of `BearerTokenFilter_Test` that do not need Causeway.
 
@@ -55,10 +57,11 @@ Each Causeway-aware class extends or wires a core type. The core type keeps the 
 
 ### 2.3 Stays in each application
 
-- `AppspaceJobRunner` and `JobInteraction` (app-specific jobs; they may move later if a second application needs the same runner)
-- Application properties and the provisioning scripts in `webapp/db/postgres`
+- `GraphQlVerifiedUserInterceptor` (`webapp/.../custom/auth`). It needs spring-graphql, which core does not allow (decision 7).
+- `CausewayJobInteraction` (`webapp/.../quartz`) implements core's `JobInteraction`. It is Causeway-bound but is not in 2.2. See open item 4 in section 6.
+- Application jobs (for example `SampleJob`), application properties and the provisioning scripts in `webapp/db/postgres`.
 
-Full inventory, explained code samples and test scripts for these items: `APP_SPECIFIC_APPSPACE_CODE.md` and `resources/app-specific/`. That document also proposes moving `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and `AdminAppspaceFilter` to core, because they use only core types. This conflicts with the bullet above. It is an open decision (see that document, section 8).
+`AppspaceJobRunner` and `JobInteraction` are no longer app-specific. They moved to core under decision 7. Full inventory and test scripts: `APP_SPECIFIC_APPSPACE_CODE.md` and `resources/app-specific/`. Section 8 item 1 of that document is decided by decision 7 and is implemented. The document itself has not been updated yet.
 
 
 `AppspaceSessionListener` moves to `indeftly-appspace-eclipselink-core` (package `indeftly.appspace.eclipselink`). Its only framework dependency is EclipseLink (`SessionEventAdapter`, `Accessor`). It uses `AppspaceRequestContext` from core.
@@ -82,7 +85,7 @@ An application that uses neither Causeway nor EclipseLink needs only the core mo
 | 4 | Configuration keys: keep the current key names through Phases 1 to 4, so there is no behaviour change. Current keys: `causeway.auth.bearer.{jwk-set-uri,issuer,audience}`, `domainapp.cookies.secure`, `eclipselink.appspace.{default-id,search-path}`, `eclipselink.session-event-listener`, and the appspace IDs property. Moving them under `indeftly.appspace.*` is a separate change in Phase 5 with its own tests. | Decided 14 Dec 2026 (Phase 0) |
 | 5 | Database ownership: the library ships the SQL as versioned, documented resources. Each application applies it through its own Flyway. Applications sharing a database must run the same `appspaces_control` version. | Decided 14 Dec 2026 (Phase 0) |
 | 6 | Location and build: groupId `indeftly-appspace`; artifactId equals the project name (`indeftly-appspace-core`, `indeftly-appspace-causeway-core`, `indeftly-appspace-eclipselink-core`). Location `/home/dentoneast/Development/projects/indeftly/<artifactId>`, each with its own parent POM and structure modelled on `fsl-tally-core`. | Decided 14 Dec 2026 (Phase 0) |
-| 7 | Classes in `APP_SPECIFIC_APPSPACE_CODE.md` section 8, item 1: `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and `AdminAppspaceFilter` move to core, because they use only core types (Spring Web and servlet are in core's allowed set). `GraphQlVerifiedUserInterceptor` stays in the webapp, because it needs spring-graphql, which core does not allow. This overrides the 2.3 bullet. | Decided 14 Dec 2026 (Phase 0) |
+| 7 | Classes in `APP_SPECIFIC_APPSPACE_CODE.md` section 8, item 1: `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and `AdminAppspaceFilter` move to core, because they use only core types (Spring Web and servlet are in core's allowed set). `GraphQlVerifiedUserInterceptor` stays in the webapp, because it needs spring-graphql, which core does not allow. This overrides the 2.3 bullet. | Decided 14 Dec 2026 (Phase 0). Implemented: core packages `job`, `admin`, `filter` (checked 15 Dec 2026) |
 | 8 | Core sub-packages: `auth` (`BearerTokenVerifier`), `filter` (servlet filters), `access` (gate, store, JDBC store), `admin` (`AdminAppspaceSelection`), `job` (`AppspaceJobRunner`, `JobInteraction`), `context` (`AppspaceRequestContext`). `AppspaceAutoConfiguration` stays at `indeftly.appspace`. | Decided 14 Dec 2026 (Phase 2) |
 | 9 | Causeway sub-packages, mirroring decision 8: `auth` (`CausewayBearerTokenAuthenticationStrategy`, `CausewayBearerAuthenticator`, `CausewayBearerAuthenticationRequest`, `CausewayBearerAuthenticatorConfig`), `access` (`CausewayAppspaceAuthorizor`, `CausewayAppspaceAuthorizorConfig`), `admin` (`CausewayAdminAppspaceSelectPage`, `CausewayAdminAppspaceSelectionInitializer`, `CausewayAdminAppspaceSelectionConfig`), `context` (`CausewayGraphQlUserMementoProvider`). `CausewayAppspaceAutoConfiguration` stays at `indeftly.appspace.causeway`. Bridge classes stay package-private; each sub-package's config declares their beans. | Decided 14 Dec 2026 (Phase 3) |
 
@@ -117,10 +120,10 @@ Gate: decisions 4 to 7 are decided, and the baseline is green. Passed.
 
 Gate: core tests pass. The webapp is unchanged. Passed (14 Dec 2026): 69 tests, 0 failures, Java 17.
 Done: the parent POM and the three modules exist, with READMEs. Two bridge tests (`AdminUiGateFilter_Test`,
-`BearerTokenFilter_Test`) that need Causeway are held back for Phase 3. The 109-test count reconciles as 69 in core
-plus 2 held back plus 38 in the webapp.
-Open from Phase 1: `JdbcAppspaceAccessStore` uses a Causeway table (`causewayextsecman`), and `AdminUiGateFilter` still
-has a hard-coded profile name.
+`BearerTokenFilter_Test`) that need Causeway were held back for Phase 3. Phase 3 kept them in the webapp. The gate
+tests for `AdminUiGateFilter` are in core. The 109-test count reconciles as 69 in core plus 2 held back plus 38 in the webapp.
+Still open from Phase 1 (checked 15 Dec 2026 in the code): `JdbcAppspaceAccessStore` queries the Causeway table
+`causewayextsecman.applicationuser`, and `AdminUiGateFilter` still has the constant `ADMIN_UI`. See section 6, items 2 and 3.
 
 ### Phase 2: Webapp adopts core (steps 2 and 3) — DONE
 
@@ -144,15 +147,15 @@ Database run (14 Dec 2026): the webapp started against the compose Postgres (`lo
 ran Flyway. Startup took about 15 seconds. Live checks on port 8081: `/` returns 200, `/restful/` returns 401 without a
 token, `/wicket/` returns 404. Bearer auth is unconfigured (no JWKS URI, issuer or audience), so every bearer token is
 refused. Webapp suite: 40 tests, 0 failures, BUILD SUCCESS. The suite does not boot a Spring context, so it does not
-exercise Postgres. Open: an earlier start log showed EclipseLink SQL errors against H2 (`Column "name" not found`) and a
-503 on `/restful/`. The current log at `/tmp/webapp-postgres-run.log` shows neither, so this needs a clean re-run to confirm.
+exercise Postgres. Closed in Phase 3. An earlier start log showed EclipseLink SQL errors against H2 (`Column "name" not found`) and a
+503 on `/restful/`. The current log at `/tmp/webapp-postgres-run.log` shows neither. The Phase 3 clean live run confirmed this.
 
 ### Phase 3: Causeway module (step 4) — DONE
 
 - Create `indeftly-appspace-causeway-core` with the classes in 2.2.
 - Move the Causeway-bound pieces out of `webapp`.
 
-Gate: webapp suite passes. Check for duplicate beans (see Risks). Passed (15 Dec 2026): suite green (causeway 24, webapp 20), and the live Postgres run is clean.: `indeftly-appspace-causeway-core` holds the Causeway-bound classes under `indeftly.appspace.causeway`,
+Gate: webapp suite passes. Check for duplicate beans (see Risks). Passed (15 Dec 2026): suite green (causeway 24, webapp 20), and the live Postgres run is clean. `indeftly-appspace-causeway-core` holds the Causeway-bound classes under `indeftly.appspace.causeway`,
 with Causeway prefixes. They are registered by `CausewayAppspaceAutoConfiguration` (imports file). It has no ordering
 against Secman, because it does not register a Secman authenticator. The Causeway-bound files are removed from the webapp. The
 webapp depends on the causeway module, and `causeway.viewer.restfulobjects.authentication.strategy-class-name` points at
@@ -197,7 +200,9 @@ Done: `AppspaceSessionListener` and `AppspaceSessionListener_Test` moved to `ind
 `org.eclipse.persistence.core` 4.0.9 (the version in causeway-bom 3.6.0). The webapp depends on the module, the old
 webapp copies are deleted, and `eclipselink.session-event-listener` now names `indeftly.appspace.eclipselink.AppspaceSessionListener`.
 Counts (`mvn install` and `mvn test`): core 69, causeway 24, eclipselink 12, webapp 8. Total 113, unchanged. Listener
-registration is by class name, so no bean ordering or duplicate-bean risk applies. No live Postgres run was done in this phase.
+registration is by class name, so no bean ordering or duplicate-bean risk applies. No live Postgres run was done in this phase. The Phase 5 live run did exercise the listener, because every request
+acquires a connection under the POSTGRESQL profile. No listener-specific check (`app.current_appspace` and `search_path`
+on the connection) was recorded. See section 6, item 6.
 
 ### Phase 5: Verification and documentation (steps 6 and 7) — DONE
 
@@ -233,8 +238,13 @@ and it changes deployed configuration, so it needs its own tests. It stays open 
 - **Version drift.** Applications that share a database must agree on the schema version and on the library versions.
 - **Causeway-bound code moves before a second application needs it.** Step 4 is done now, as decided. Keep the webapp suite green as the check.
 
-## 6. Open questions
+## 6. Open items
 
-- Configuration key prefix (decision 4).
-- Database ownership of the SQL (decision 5).
-- Location and build of the new projects (decision 6).
+Decisions 1 to 9 are all decided (section 3). These items are still open:
+
+1. **Configuration key rename** (decision 4): `indeftly.appspace.*`. Follow-up with its own tests. It changes deployed configuration.
+2. **`AdminUiGateFilter` profile name** is the constant `ADMIN_UI`. Section 2.1 says it should be configurable. Phase 1 leftover.
+3. **`JdbcAppspaceAccessStore` Causeway table.** It queries `causewayextsecman.applicationuser`, so core is not framework-neutral. Phase 1 leftover. Fix by making the table or schema configurable, or by moving the query to Causeway.
+4. **`CausewayJobInteraction`** (webapp `domainapp.webapp.quartz`) is Causeway-bound but is not listed in 2.2. Decide whether it moves to `indeftly-appspace-causeway-core`.
+5. **Idle-expiry live test** was not re-run on 15 Dec. It needs a separate 60-second app.
+6. **Listener live check.** No check of `app.current_appspace` and `search_path` on the connection was recorded for Phase 4 or 5.
