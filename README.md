@@ -26,7 +26,7 @@ Requirements for an application:
   supplies its own `AppspaceAccessStore` does not need one. The check fails closed: a null result denies access.
 - **EclipseLink session listener.** Set `eclipselink.session-event-listener=indeftly.appspace.eclipselink.AppspaceSessionListener`.
 
-Configuration keys keep their current names (decision 4). Renaming them to `indeftly.appspace.*` is an open item.
+Configuration keys (decision 4, closed 15 Dec 2026): the Spring-bound keys are `indeftly.appspace.*`, and the former keys still work as a fallback. The `eclipselink.*` listener keys keep their names, with no bridge and no behaviour change.
 
 ## Versions
 
@@ -57,8 +57,10 @@ Live checks against Postgres are recorded in `indeftly-appspace-core/docs/test-e
 
 These are tracked in section 6 of the plan:
 
-1. Configuration key rename to `indeftly.appspace.*` (decision 4). Needs its own tests.
+All items are resolved. Items 1 to 6 of section 6 are closed.
+
+1. ~~Configuration key rename (decision 4)~~ Resolved 15 Dec 2026: the Spring-bound keys are `indeftly.appspace.*`. The `eclipselink.*` keys keep their names, with no bridge.
 2. ~~`AdminUiGateFilter` profile name~~ Resolved 15 Dec 2026: configurable with `indeftly.appspace.admin-ui.profile` (default `ADMIN_UI`).
 3. ~~`CausewayJobInteraction`~~ Resolved 15 Dec 2026: moved to `indeftly-appspace-causeway-core` (`indeftly.appspace.causeway.job`).
-4. Idle-expiry live test has not been re-run. It needs a separate app with a 60-second expiry.
-5. Listener live check: no record yet of `app.current_appspace` and `search_path` being set on the connection.
+4. ~~Idle-expiry live test~~ Resolved 15 Dec 2026: 60-second app and 15-minute default both redirect to `/wicket/signin` after idle.
+5. ~~Listener live check~~ Resolved 15 Dec 2026: `app.current_appspace` and `search_path` set and reset on the connection (`docs/test-evidence/2026-12-15-listener-live-check/`).

@@ -80,8 +80,8 @@ Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_
   `UnlockedUserCheck` bean, or the application's own `AppspaceAccessStore`, and fails at startup without either.
 - Resolved (15 Dec 2026): the `AdminUiGateFilter` profile name is configurable with `indeftly.appspace.admin-ui.profile`.
   The default is still `ADMIN_UI`, so existing deployments do not change.
-- Configuration keys are unchanged (decision 4): `causeway.auth.bearer.*`, `domainapp.cookies.secure`, and the
-  `domainapp.admin.selectedAppspace` session attribute.
+- Configuration keys (decision 4, closed 15 Dec 2026): the Spring-bound keys moved to `indeftly.appspace.*` with fallback to
+  the former keys. The `eclipselink.*` listener keys keep their names, with no bridge.
 - Phase 2 is done: the webapp uses this module and its own copies are deleted (uncommitted in
   `causeway-app-simplemultitenancy`, branch `extract-core`).
 
