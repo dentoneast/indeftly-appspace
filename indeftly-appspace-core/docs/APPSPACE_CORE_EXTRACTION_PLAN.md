@@ -1,6 +1,6 @@
 # Appspace core extraction plan
 
-Status: **Phase 0, Phase 1 and Phase 2 done. Phase 3 code done, live gate open.** Phases 4 and 5 not started. Date: 14 Dec 2026.
+Status: **Phases 0 to 3 DONE. Phases 4 and 5 not started.** Phase 3 live Postgres gate passed on 15 Dec 2026. Date: 15 Dec 2026.
 Goal: move the appspace and bearer-auth code into shared library projects so other applications can use it.
 
 Phase 1 created the three modules in `/home/dentoneast/Development/projects/indeftly/indeftly-appspace/`, with the
@@ -102,7 +102,7 @@ Each step must keep the webapp green.
 
 Phases group the migration steps in section 4. Each phase ends with a gate. Do not start the next phase until its gate passes.
 
-### Phase 0: Decisions and baseline
+### Phase 0: Decisions and baseline — DONE
 
 - Resolve open decisions 4 (config keys), 5 (database ownership) and 6 (location and build). Done, see section 3.
 - Resolve the conflict in 2.3 about `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and `AdminAppspaceFilter`. Done, decision 7.
@@ -110,7 +110,7 @@ Phases group the migration steps in section 4. Each phase ends with a gate. Do n
 
 Gate: decisions 4 to 7 are decided, and the baseline is green. Passed.
 
-### Phase 1: Core library (step 1)
+### Phase 1: Core library (step 1) — DONE
 
 - Create `indeftly-appspace-core` with its parent POM.
 - Copy the framework-neutral classes in 2.1 and their tests.
@@ -122,7 +122,7 @@ plus 2 held back plus 38 in the webapp.
 Open from Phase 1: `JdbcAppspaceAccessStore` uses a Causeway table (`causewayextsecman`), and `AdminUiGateFilter` still
 has a hard-coded profile name.
 
-### Phase 2: Webapp adopts core (steps 2 and 3)
+### Phase 2: Webapp adopts core (steps 2 and 3) — DONE
 
 - Make `webapp` depend on core. Delete the moved copies, rename packages to `indeftly.appspace`, and fix imports.
 - Add core auto-configuration and simplify the webapp component scan.
@@ -147,14 +147,12 @@ refused. Webapp suite: 40 tests, 0 failures, BUILD SUCCESS. The suite does not b
 exercise Postgres. Open: an earlier start log showed EclipseLink SQL errors against H2 (`Column "name" not found`) and a
 503 on `/restful/`. The current log at `/tmp/webapp-postgres-run.log` shows neither, so this needs a clean re-run to confirm.
 
-### Phase 3: Causeway module (step 4)
+### Phase 3: Causeway module (step 4) — DONE
 
 - Create `indeftly-appspace-causeway-core` with the classes in 2.2.
 - Move the Causeway-bound pieces out of `webapp`.
 
-Gate: webapp suite passes. Check for duplicate beans (see Risks).
-
-Done (14 Dec 2026): `indeftly-appspace-causeway-core` holds the Causeway-bound classes under `indeftly.appspace.causeway`,
+Gate: webapp suite passes. Check for duplicate beans (see Risks). Passed (15 Dec 2026): suite green (causeway 24, webapp 20), and the live Postgres run is clean.: `indeftly-appspace-causeway-core` holds the Causeway-bound classes under `indeftly.appspace.causeway`,
 with Causeway prefixes. They are registered by `CausewayAppspaceAutoConfiguration` (imports file). It has no ordering
 against Secman, because it does not register a Secman authenticator. The Causeway-bound files are removed from the webapp. The
 webapp depends on the causeway module, and `causeway.viewer.restfulobjects.authentication.strategy-class-name` points at
@@ -178,11 +176,15 @@ Duplicate-bean check without a database: the context test loads the Causeway and
 with mocked dependencies. The `Authenticator` beans are `causeway.ext.secman.AuthenticatorSecman` and
 `causewayBearerAuthenticator`, and each Causeway bean appears once.
 
-Open: the gate needs a live run. The throwaway Postgres on `127.0.0.1:36433` is down, and its env file is gone. The
-compose Postgres (`127.0.0.1:15433`, database `simplemultitenancy`, roles from the webapp's `.env`) is up and healthy. The
-live run has not happened yet. The webapp's Postgres driver is added only when the build has
-`-Dspring.profiles.active=POSTGRESQL`, so the jar must be packaged with that property. Without it, startup fails with
-`Cannot load driver class: org.postgresql.Driver`.
+Live gate (15 Dec 2026, PASSED): the webapp was packaged with `-Dspring.profiles.active=POSTGRESQL` (the driver is in the
+jar) and started on port 8090 against the compose Postgres (`127.0.0.1:15433`, database `simplemultitenancy`, PostgreSQL 17.12).
+The runtime role `appuser_runtime` served the app, and `appuser_migrator` ran Flyway (17 migrations validated). Startup took
+about 25 seconds. The log has no bean-override or duplicate-bean error, so Causeway registers one `Authenticator` per type
+and no duplicate beans. Live checks: `/` 200, `/restful/` 401 without a token, `/restful/` 401 with a bogus bearer token,
+`/restful/` 401 with Basic auth, `/wicket/` 404. The log has no SQL errors and no 503. The only WARN lines are the expected
+ones: bearer auth unconfigured, email not configured, and `open-in-view` default. The log is in
+`docs/test-evidence/2026-12-15-phase3-postgres-gate.log`. This also closes the Phase 2 open item (H2 SQL errors and 503),
+which did not recur on a clean run.
 
 ### Phase 4: EclipseLink module (step 5)
 
