@@ -10,6 +10,7 @@ import indeftly.appspace.causeway.access.CausewayAppspaceAuthorizorConfig;
 import indeftly.appspace.causeway.access.CausewayUnlockedUserConfig;
 import indeftly.appspace.causeway.admin.CausewayAdminAppspaceSelectionConfig;
 import indeftly.appspace.causeway.auth.CausewayBearerAuthenticatorConfig;
+import indeftly.appspace.causeway.job.CausewayJobConfig;
 
 /**
  * Registers the Causeway-bound appspace beans. An application that depends on this module receives them.
@@ -30,7 +31,8 @@ import indeftly.appspace.causeway.auth.CausewayBearerAuthenticatorConfig;
         CausewayBearerAuthenticatorConfig.class,
         CausewayAppspaceAuthorizorConfig.class,
         CausewayUnlockedUserConfig.class,
-        CausewayAdminAppspaceSelectionConfig.class })
+        CausewayAdminAppspaceSelectionConfig.class,
+        CausewayJobConfig.class })
 @ComponentScan("indeftly.appspace.causeway.context")
 public class CausewayAppspaceAutoConfiguration {
 }

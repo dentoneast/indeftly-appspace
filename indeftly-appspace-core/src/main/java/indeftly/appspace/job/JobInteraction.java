@@ -4,8 +4,8 @@ import java.util.Optional;
 import java.util.concurrent.Callable;
 
 /**
- * Runs work in an interaction opened for a named user. Implemented in the Quartz package over Causeway's
- * {@code InteractionService}, so that {@link AppspaceJobRunner} can be tested without Causeway.
+ * Runs work in an interaction opened for a named user. Implemented in {@code indeftly-appspace-causeway-core} over
+ * Causeway's {@code InteractionService}, so that {@link AppspaceJobRunner} can be tested without Causeway.
  */
 public interface JobInteraction {
 

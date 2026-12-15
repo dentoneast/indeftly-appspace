@@ -21,7 +21,7 @@ the class. Items marked "not assigned" are open decisions. See section 3.
 |---|---|---|---|
 | Unattended job runner | `indeftly-appspace-core/.../job/AppspaceJobRunner.java` | `java/AppspaceJobRunner.java.txt` | Core, package `job` (decision 7) |
 | Job interaction port | `indeftly-appspace-core/.../job/JobInteraction.java` | `java/JobInteraction.java.txt` | Core, package `job` (decision 7) |
-| Causeway job interaction | `quartz/CausewayJobInteraction.java` | `java/CausewayJobInteraction.java.txt` | App (Causeway-bound) |
+| Causeway job interaction | `quartz/CausewayJobInteraction.java` | `java/CausewayJobInteraction.java.txt` | Moved to `indeftly-appspace-causeway-core` (`indeftly.appspace.causeway.job`), 15 Dec 2026 |
 | Sample job | `quartz/job/SampleJob.java` | `java/SampleJob.java.txt` | App |
 | Job scheduler | `quartz/QuartzModule.java` | `java/QuartzModule.java.txt` | App |
 | Admin UI selection (model) | `indeftly-appspace-core/.../admin/AdminAppspaceSelection.java` | `java/AdminAppspaceSelection.java.txt` | Core, package `admin` (decision 7) |
@@ -74,10 +74,11 @@ Sample: the work passed in is the only thing that changes between jobs. Each job
 
 ### 2.2 `JobInteraction` and `CausewayJobInteraction`
 
-`JobInteraction` is the port. `CausewayJobInteraction` (`quartz/`, `java/CausewayJobInteraction.java.txt`)
-implements it over Causeway's `InteractionService` with `InteractionContext.ofUserWithSystemDefaults`, and runs the
-work in a transaction. This is the only Causeway-bound part of the job path. It is why the runner is testable
-without Causeway, using the `DirectInteraction` test double.
+`JobInteraction` is the port (core). `CausewayJobInteraction` (`indeftly-appspace-causeway-core`, package
+`indeftly.appspace.causeway.job`; snapshot in `java/CausewayJobInteraction.java.txt`) implements it over Causeway's
+`InteractionService` with `InteractionContext.ofUserWithSystemDefaults`, and runs the work in a transaction. It moved
+out of the webapp on 15 Dec 2026 (plan decision 9). The job path's only Causeway-bound class is now in
+`indeftly-appspace-causeway-core`. The runner stays testable without Causeway, using the `DirectInteraction` test double.
 
 ### 2.3 `SampleJob` (`quartz/job/SampleJob.java.txt`)
 

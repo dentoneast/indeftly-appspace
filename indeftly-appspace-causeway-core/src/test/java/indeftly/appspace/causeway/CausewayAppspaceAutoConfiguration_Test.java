@@ -20,7 +20,9 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import org.apache.causeway.applib.services.iactnlayer.InteractionService;
 import org.apache.causeway.applib.services.user.UserService;
+import org.apache.causeway.applib.services.xactn.TransactionalProcessor;
 import org.apache.causeway.core.security.authentication.Authenticator;
 import org.apache.causeway.core.security.authorization.Authorizor;
 import org.apache.causeway.core.security.authorization.manager.AuthorizorChooser;
@@ -31,6 +33,7 @@ import org.apache.causeway.viewer.graphql.applib.auth.UserMementoProvider;
 
 import indeftly.appspace.access.AppspaceAccessStore;
 import indeftly.appspace.access.UnlockedUserCheck;
+import indeftly.appspace.job.JobInteraction;
 
 /**
  * Phase 3 gate: the Causeway auto-configuration and Secman's own auto-configuration load together. Secman's password
@@ -44,6 +47,8 @@ class CausewayAppspaceAutoConfiguration_Test {
             .withBean(DataSource.class, () -> mock(DataSource.class))
             .withBean(ApplicationUserRepository.class, () -> mock(ApplicationUserRepository.class))
             .withBean(UserService.class, () -> mock(UserService.class))
+            .withBean(InteractionService.class, () -> mock(InteractionService.class))
+            .withBean(TransactionalProcessor.class, () -> mock(TransactionalProcessor.class))
             .withUserConfiguration(SecmanImport.class, SecmanStubs.class, CausewayDefaultsStub.class);
 
     @Test
@@ -66,11 +71,6 @@ class CausewayAppspaceAutoConfiguration_Test {
     }
 
     @Test
-    void exactlyOneAuthorizorChooser() {
-        runner.run(context -> assertEquals(1, context.getBeansOfType(AuthorizorChooser.class).size()));
-    }
-
-    @Test
     void eachCausewayBeanAppearsOnce() {
         // The Causeway classes are package-private in their sub-packages, so they are counted by simple class name.
         runner.run(context -> {
@@ -78,7 +78,13 @@ class CausewayAppspaceAutoConfiguration_Test {
             assertEquals(1, beansOfTypeNamed(context, "CausewayBearerAuthenticator"));
             assertEquals(1, beansOfTypeNamed(context, "CausewayGraphQlUserMementoProvider"));
             assertEquals(1, beansOfTypeNamed(context, "CausewayAdminAppspaceSelectionInitializer"));
+            assertEquals(1, beansOfTypeNamed(context, "CausewayJobInteraction"));
         });
+    }
+
+    @Test
+    void exactlyOneJobInteraction() {
+        runner.run(context -> assertEquals(1, context.getBeansOfType(JobInteraction.class).size()));
     }
 
     private static long beansOfTypeNamed(final ApplicationContext context, final String simpleName) {

@@ -66,9 +66,9 @@ Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_
 ## Not in this module
 
 - Causeway-bound classes (Phase 3, `indeftly-appspace-causeway-core`), including `BearerTokenAuthenticationStrategy`,
-  `AdminAppspaceSelectPage`, `AdminAppspaceSelectionInitializer`, `GraphQlVerifiedUserInterceptor` (needs spring-graphql)
+  `AdminAppspaceSelectPage`, `AdminAppspaceSelectionInitializer`, `CausewayJobInteraction` (job path, 15 Dec 2026), `GraphQlVerifiedUserInterceptor` (needs spring-graphql)
 - `AppspaceSessionListener` (Phase 4, `indeftly-appspace-eclipselink-core`)
-- Application-specific classes that stay in each application: `SampleJob`, `QuartzModule`, `CausewayJobInteraction`,
+- Application-specific classes that stay in each application: `SampleJob`, `QuartzModule`,
   the custom REST controller and the module marker
 
 ## Open items
