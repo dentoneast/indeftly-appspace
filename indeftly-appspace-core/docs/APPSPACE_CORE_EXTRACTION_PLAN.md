@@ -224,7 +224,7 @@ Done: the webapp jar was built with `-Dspring.profiles.active=POSTGRESQL` on the
 | `admin-cookie-test.sh` | matches | matches |
 | `fixation-test.sh` | regenerated: yes | regenerated: yes |
 
-The idle-expiry test was re-run on 15 Dec 2026 with a separate 60-second app on port 38082 (`2026-12-15-idle-expiry-live-check/`). Session ID changed at login, the session was live before the idle wait, and after 75 s the request redirected to `/wicket/signin`. Same result as 14 Dec. The default 15-minute timeout is still not waited out.
+The idle-expiry test was re-run on 15 Dec 2026 with a separate 60-second app on port 38082 (`2026-12-15-idle-expiry-live-check/`). Session ID changed at login, the session was live before the idle wait, and after 75 s the request redirected to `/wicket/signin`. Same result as 14 Dec. The default 15-minute timeout was run on 15 Dec 2026 as well (port 38083, no override, 960 s idle): the session redirected to `/wicket/signin` (`2026-12-15-idle-expiry-default-timeout/`).
 
 Re-run after the store split (15 Dec 2026, commit `1fce79c`, which moves the Secman unlocked check into `indeftly-appspace-causeway-core`). The same scripts and the same throwaway database were used against the rebuilt webapp. Results are in `docs/test-evidence/2026-12-15-split-rerun-live-checks/`: bearer 16/16, cookie reuse 11/11, admin matches 14 Dec, fixation regenerated. The app log has no errors. The pre-split run is kept in `2026-12-15-phase5-live-checks/`.
 
@@ -248,11 +248,11 @@ with the new keys on 15 Dec 2026: bearer 16/16, cookie reuse 11/11, admin matche
 
 ## 6. Open items
 
-Decisions 1 to 9 are all decided (section 3). These items are still open:
+Decisions 1 to 9 are all decided (section 3). Only item 1 is still open. Items 2 to 6 are resolved.
 
-1. ~~**Configuration key rename** (decision 4)~~: resolved 15 Dec 2026 for the Spring-bound keys, with tests (see Phase 5). The `eclipselink.*` listener keys stay, pending a bridge; see decision 4.
+1. **`eclipselink.*` key bridge** (decision 4): **open.** The Spring-bound keys were renamed on 15 Dec 2026 (see Phase 5). The listener reads `eclipselink.appspace.default-id` and `eclipselink.appspace.search-path` from the EclipseLink session, and Causeway forwards only `eclipselink.*` properties into that session. These keys cannot move to `indeftly.appspace.*` until a bridge is chosen. Options and the decision are not yet recorded.
 2. ~~**`AdminUiGateFilter` profile name**~~ Resolved 15 Dec 2026: the profile name is configurable with `indeftly.appspace.admin-ui.profile`. The default is `ADMIN_UI`, so no deployment changes. Core tests: `AdminUiGateFilter_Test` (6) and `AppspaceConfigurationKeys_Test` (11).
 3. ~~**`JdbcAppspaceAccessStore` Causeway table.**~~ Resolved 15 Dec 2026 (commit `1fce79c`; tests green: core 73, causeway 29, webapp 8). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three `appspaces_control` methods. Checked live on 15 Dec after the split (see Phase 5).
 4. ~~**`CausewayJobInteraction`**~~ Resolved 15 Dec 2026: moved to `indeftly-appspace-causeway-core` (package `indeftly.appspace.causeway.job`), listed in 2.2, decision 9. The webapp copy was deleted. Causeway-core tests pass (33 including the bridge tests) and the webapp suite passes (13 tests).
-5. ~~**Idle-expiry live test**~~ Resolved 15 Dec 2026 with a 60-second app on port 38082: session expired after 75 s idle, as on 14 Dec (`2026-12-15-idle-expiry-live-check/`). The 15-minute default is still not waited out (security document, section 11).
+5. ~~**Idle-expiry live test**~~ Resolved 15 Dec 2026 with a 60-second app on port 38082: session expired after 75 s idle, as on 14 Dec (`2026-12-15-idle-expiry-live-check/`). The 15-minute default was also run: 960 s idle, redirect to `/wicket/signin` (`2026-12-15-idle-expiry-default-timeout/`).
 6. ~~**Listener live check.**~~ Resolved 15 Dec 2026. On a live run against the POSTGRESQL profile, the listener set `app.current_appspace` to the verified token's appspace (default `…0001` and second `…0002`) and to the default-id for a session request with no bearer token. It set `search_path` to `simple, public` each time and reset both on release. Statement logging captured the bound values (`docs/test-evidence/2026-12-15-listener-live-check/`).

@@ -209,7 +209,7 @@ scripts in this document are copies. The originals are the ones that ran.
 | `fixation-test.sh` | A client-chosen `JSESSIONID` is replaced at login | regenerated: yes on both |
 | `idle-test.sh` | Session ID changes at login; idle expiry after `WAIT` seconds (default 75 on a 60 s app) | 38082: redirect to `/wicket/signin` after 75 s |
 
-The 15-minute idle re-run is deferred. See the plan, section 6, item 5.
+The 15-minute idle run was done on 15 Dec 2026 (port 38083, 960 s idle, redirect to `/wicket/signin`). See `test-evidence/2026-12-15-idle-expiry-default-timeout/`.
 
 Secrets: the scripts read the throwaway login password from `/tmp/b4/throwaway-login.pw` and the datasource password
 from an env file. No value is in the repository.
