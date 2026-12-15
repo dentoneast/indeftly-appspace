@@ -1,6 +1,6 @@
 # Appspace core extraction plan
 
-Status: **Phase 0, Phase 1 and Phase 2 done.** Phases 3 to 5 not started. Date: 14 Dec 2026.
+Status: **Phase 0, Phase 1 and Phase 2 done. Phase 3 code done, live gate open.** Phases 4 and 5 not started. Date: 14 Dec 2026.
 Goal: move the appspace and bearer-auth code into shared library projects so other applications can use it.
 
 Phase 1 created the three modules in `/home/dentoneast/Development/projects/indeftly/indeftly-appspace/`, with the
@@ -84,6 +84,7 @@ An application that uses neither Causeway nor EclipseLink needs only the core mo
 | 6 | Location and build: groupId `indeftly-appspace`; artifactId equals the project name (`indeftly-appspace-core`, `indeftly-appspace-causeway-core`, `indeftly-appspace-eclipselink-core`). Location `/home/dentoneast/Development/projects/indeftly/<artifactId>`, each with its own parent POM and structure modelled on `fsl-tally-core`. | Decided 14 Dec 2026 (Phase 0) |
 | 7 | Classes in `APP_SPECIFIC_APPSPACE_CODE.md` section 8, item 1: `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and `AdminAppspaceFilter` move to core, because they use only core types (Spring Web and servlet are in core's allowed set). `GraphQlVerifiedUserInterceptor` stays in the webapp, because it needs spring-graphql, which core does not allow. This overrides the 2.3 bullet. | Decided 14 Dec 2026 (Phase 0) |
 | 8 | Core sub-packages: `auth` (`BearerTokenVerifier`), `filter` (servlet filters), `access` (gate, store, JDBC store), `admin` (`AdminAppspaceSelection`), `job` (`AppspaceJobRunner`, `JobInteraction`), `context` (`AppspaceRequestContext`). `AppspaceAutoConfiguration` stays at `indeftly.appspace`. | Decided 14 Dec 2026 (Phase 2) |
+| 9 | Causeway sub-packages, mirroring decision 8: `auth` (`CausewayBearerTokenAuthenticationStrategy`, `CausewayBearerAuthenticator`, `CausewayBearerAuthenticationRequest`, `CausewayBearerAuthenticatorConfig`), `access` (`CausewayAppspaceAuthorizor`, `CausewayAppspaceAuthorizorConfig`), `admin` (`CausewayAdminAppspaceSelectPage`, `CausewayAdminAppspaceSelectionInitializer`, `CausewayAdminAppspaceSelectionConfig`), `context` (`CausewayGraphQlUserMementoProvider`). `CausewayAppspaceAutoConfiguration` stays at `indeftly.appspace.causeway`. Bridge classes stay package-private; each sub-package's config declares their beans. | Decided 14 Dec 2026 (Phase 3) |
 
 ## 4. Migration order
 
@@ -152,6 +153,36 @@ exercise Postgres. Open: an earlier start log showed EclipseLink SQL errors agai
 - Move the Causeway-bound pieces out of `webapp`.
 
 Gate: webapp suite passes. Check for duplicate beans (see Risks).
+
+Done (14 Dec 2026): `indeftly-appspace-causeway-core` holds the Causeway-bound classes under `indeftly.appspace.causeway`,
+with Causeway prefixes. They are registered by `CausewayAppspaceAutoConfiguration` (imports file). It has no ordering
+against Secman, because it does not register a Secman authenticator. The Causeway-bound files are removed from the webapp. The
+webapp depends on the causeway module, and `causeway.viewer.restfulobjects.authentication.strategy-class-name` points at
+`CausewayBearerTokenAuthenticationStrategy`.
+
+Counts (14 Dec 2026, `mvn test`): core 69, causeway 24 (11 authorizor, 7 authenticator, 2 strategy, 4 context), webapp 20.
+Total 113. The earlier total of 109 had 20 Causeway tests in the webapp. Those moved to the causeway module, and the
+4 context tests are new. The causeway module and the webapp suite both exit 0.
+
+Packages (decision 9, 14 Dec 2026): the Causeway classes are split into `auth`, `access`, `admin` and `context`, mirroring
+core. Each of `auth`, `access` and `admin` has a `*Config` class that declares its beans, and the root auto-configuration
+imports them. The bridge classes stay package-private. Tests moved to the matching packages. Counts unchanged after the
+move: causeway 24, webapp 20.
+
+Secman authenticator: there is no explicit Secman configuration class in the causeway module or the webapp. Secman's own
+`AuthenticatorSecmanAutoConfiguration` registers the password authenticator (`causeway.ext.secman.AuthenticatorSecman`).
+The causeway module adds only `causewayBearerAuthenticator`. The context test imports Secman's auto-configuration as a
+regular configuration, and it shows exactly one password authenticator alongside the bearer authenticator.
+
+Duplicate-bean check without a database: the context test loads the Causeway and Secman auto-configurations together,
+with mocked dependencies. The `Authenticator` beans are `causeway.ext.secman.AuthenticatorSecman` and
+`causewayBearerAuthenticator`, and each Causeway bean appears once.
+
+Open: the gate needs a live run. The throwaway Postgres on `127.0.0.1:36433` is down, and its env file is gone. The
+compose Postgres (`127.0.0.1:15433`, database `simplemultitenancy`, roles from the webapp's `.env`) is up and healthy. The
+live run has not happened yet. The webapp's Postgres driver is added only when the build has
+`-Dspring.profiles.active=POSTGRESQL`, so the jar must be packaged with that property. Without it, startup fails with
+`Cannot load driver class: org.postgresql.Driver`.
 
 ### Phase 4: EclipseLink module (step 5)
 

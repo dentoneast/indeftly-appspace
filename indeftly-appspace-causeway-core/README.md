@@ -7,19 +7,16 @@ Causeway-aware appspace and bearer-auth bindings. Phase 3 of the appspace core e
 - Depends on `indeftly-appspace-core`, and imports the Causeway BOM (`causeway.version` 3.6.0) once Causeway
   dependencies are added in Phase 3.
 
-## Status
+## Packages
 
-Empty. Phase 3 moves the Causeway-bound classes here (plan section 2.2):
+- `indeftly.appspace.causeway` : `CausewayAppspaceAutoConfiguration` (imports the sub-package configurations and scans the GraphQL provider)
+- `auth` : `CausewayBearerTokenAuthenticationStrategy` (public, selected by `causeway.viewer.restfulobjects.authentication.strategy-class-name`), `CausewayBearerAuthenticator`, `CausewayBearerAuthenticationRequest` (package-private), `CausewayBearerAuthenticatorConfig`
+- `access` : `CausewayAppspaceAuthorizor`, `CausewayAppspaceAuthorizorConfig`
+- `admin` : `CausewayAdminAppspaceSelectPage` (public), `CausewayAdminAppspaceSelectionInitializer`, `CausewayAdminAppspaceSelectionConfig`
+- `context` : `CausewayGraphQlUserMementoProvider`
 
-- `CausewayBearerTokenAuthenticationStrategy` (the webapp's `BearerTokenAuthenticationStrategy`)
-- `CausewayBearerAuthenticator`, `CausewayBearerAuthenticationRequest`
-- `CausewayAppspaceAuthorizor`, `CausewayAppspaceAuthorizorConfig`
-- `CausewayAdminUiGateFilter`
-- `CausewayGraphQlUserMementoProvider` (the webapp's `GraphQlUserMementoProvider`)
-- `CausewaySecmanAuthenticatorConfig`
-- `CausewayAdminAppspaceSelectionInitializer`, `CausewayAdminAppspaceSelectPage`
-
-Renaming to the `Causeway` prefix happens in Phase 3. Until then the webapp keeps the original names.
+Package-private classes are registered through the package's configuration, so the trust boundary is not widened.
+The Secman password authenticator is Secman's own; this module does not register a second one.
 
 ## Build
 
