@@ -1,6 +1,6 @@
 # Appspace core extraction plan
 
-Status: **Phases 0 to 3 DONE. Phases 4 and 5 not started.** Phase 3 live Postgres gate passed on 15 Dec 2026. Date: 15 Dec 2026.
+Status: **Phases 0 to 4 DONE. Phase 5 not started.** Phase 3 live Postgres gate passed on 15 Dec 2026. Phase 4 gate passed on 15 Dec 2026. Date: 15 Dec 2026.
 Goal: move the appspace and bearer-auth code into shared library projects so other applications can use it.
 
 Phase 1 created the three modules in `/home/dentoneast/Development/projects/indeftly/indeftly-appspace/`, with the
@@ -186,11 +186,18 @@ ones: bearer auth unconfigured, email not configured, and `open-in-view` default
 `docs/test-evidence/2026-12-15-phase3-postgres-gate.log`. This also closes the Phase 2 open item (H2 SQL errors and 503),
 which did not recur on a clean run.
 
-### Phase 4: EclipseLink module (step 5)
+### Phase 4: EclipseLink module (step 5) — DONE
 
 - Create `indeftly-appspace-eclipselink-core` with `AppspaceSessionListener`.
 
-Gate: its tests pass, and the webapp suite passes.
+Gate: its tests pass, and the webapp suite passes. Passed (15 Dec 2026).
+
+Done: `AppspaceSessionListener` and `AppspaceSessionListener_Test` moved to `indeftly-appspace-eclipselink-core`, package
+`indeftly.appspace.eclipselink`, unchanged apart from the package. The module depends on core and on EclipseLink
+`org.eclipse.persistence.core` 4.0.9 (the version in causeway-bom 3.6.0). The webapp depends on the module, the old
+webapp copies are deleted, and `eclipselink.session-event-listener` now names `indeftly.appspace.eclipselink.AppspaceSessionListener`.
+Counts (`mvn install` and `mvn test`): core 69, causeway 24, eclipselink 12, webapp 8. Total 113, unchanged. Listener
+registration is by class name, so no bean ordering or duplicate-bean risk applies. No live Postgres run was done in this phase.
 
 ### Phase 5: Verification and documentation (steps 6 and 7)
 

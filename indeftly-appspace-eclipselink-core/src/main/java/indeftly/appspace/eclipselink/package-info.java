@@ -1,4 +1,5 @@
 /**
- * EclipseLink connection context for appspaces. Empty until Phase 4 of the appspace core extraction plan.
+ * EclipseLink connection context for appspaces. {@link indeftly.appspace.eclipselink.AppspaceSessionListener} sets the
+ * appspace and search path on each pooled connection.
  */
 package indeftly.appspace.eclipselink;

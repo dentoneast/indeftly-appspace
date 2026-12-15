@@ -8,9 +8,10 @@ EclipseLink connection context for appspaces. Phase 4 of the appspace core extra
 
 ## Status
 
-Empty. Phase 4 moves `AppspaceSessionListener` here from the webapp (`domainapp.webapp.custom.appspace`). The listener
-uses `SessionEventAdapter` and `Accessor` from EclipseLink, and `AppspaceRequestContext` from core. Its test
-(`AppspaceSessionListener_Test`) moves with it.
+Done (Phase 4). `indeftly.appspace.eclipselink.AppspaceSessionListener` sets the appspace and search path on each pooled
+connection. Register it with `eclipselink.session-event-listener=indeftly.appspace.eclipselink.AppspaceSessionListener`.
+The listener uses `SessionEventAdapter` and `Accessor` from EclipseLink (`org.eclipse.persistence.core`, 4.0.9), and
+`AppspaceRequestContext` from core. Tests: 12 in `AppspaceSessionListener_Test`.
 
 ## Build
 

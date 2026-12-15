@@ -15,10 +15,28 @@
     <name>${project.artifactId}:${project.version}</name>
     <description>EclipseLink connection context for appspaces. Phase 4 of the extraction plan.</description>
 
+    <properties>
+        <!-- Same EclipseLink version as causeway-app-simplemultitenancy (causeway-bom 3.6.0) -->
+        <eclipselink.version>4.0.9</eclipselink.version>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>indeftly-appspace</groupId>
             <artifactId>indeftly-appspace-core</artifactId>
+        </dependency>
+
+        <!-- EclipseLink: SessionEventAdapter and Accessor (org.eclipse.persistence.core) -->
+        <dependency>
+            <groupId>org.eclipse.persistence</groupId>
+            <artifactId>org.eclipse.persistence.core</artifactId>
+            <version>${eclipselink.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
