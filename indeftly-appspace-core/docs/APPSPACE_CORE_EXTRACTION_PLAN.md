@@ -224,7 +224,7 @@ Done: the webapp jar was built with `-Dspring.profiles.active=POSTGRESQL` on the
 | `admin-cookie-test.sh` | matches | matches |
 | `fixation-test.sh` | regenerated: yes | regenerated: yes |
 
-The idle-expiry test was not re-run here. It needs a separate 60-second app, and the 14 Dec run used one on port 38082.
+The idle-expiry test was re-run on 15 Dec 2026 with a separate 60-second app on port 38082 (`2026-12-15-idle-expiry-live-check/`). Session ID changed at login, the session was live before the idle wait, and after 75 s the request redirected to `/wicket/signin`. Same result as 14 Dec. The default 15-minute timeout is still not waited out.
 
 Re-run after the store split (15 Dec 2026, commit `1fce79c`, which moves the Secman unlocked check into `indeftly-appspace-causeway-core`). The same scripts and the same throwaway database were used against the rebuilt webapp. Results are in `docs/test-evidence/2026-12-15-split-rerun-live-checks/`: bearer 16/16, cookie reuse 11/11, admin matches 14 Dec, fixation regenerated. The app log has no errors. The pre-split run is kept in `2026-12-15-phase5-live-checks/`.
 
@@ -253,5 +253,5 @@ Decisions 1 to 9 are all decided (section 3). These items are still open:
 2. **`AdminUiGateFilter` profile name** is the constant `ADMIN_UI`. Section 2.1 says it should be configurable. Phase 1 leftover.
 3. ~~**`JdbcAppspaceAccessStore` Causeway table.**~~ Resolved 15 Dec 2026 (commit `1fce79c`; tests green: core 73, causeway 29, webapp 8). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three `appspaces_control` methods. Checked live on 15 Dec after the split (see Phase 5).
 4. ~~**`CausewayJobInteraction`**~~ Resolved 15 Dec 2026: moved to `indeftly-appspace-causeway-core` (package `indeftly.appspace.causeway.job`), listed in 2.2, decision 9. The webapp copy was deleted. Causeway-core tests pass (33 including the bridge tests) and the webapp suite passes (13 tests).
-5. **Idle-expiry live test** was not re-run on 15 Dec. It needs a separate 60-second app.
+5. ~~**Idle-expiry live test**~~ Resolved 15 Dec 2026 with a 60-second app on port 38082: session expired after 75 s idle, as on 14 Dec (`2026-12-15-idle-expiry-live-check/`). The 15-minute default is still not waited out (security document, section 11).
 6. **Listener live check.** No check of `app.current_appspace` and `search_path` on the connection was recorded for Phase 4 or 5.
