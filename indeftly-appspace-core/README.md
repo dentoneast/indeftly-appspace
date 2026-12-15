@@ -80,6 +80,11 @@ Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_
 
 ## Docs
 
-`docs/` holds copies of `APP_SPECIFIC_APPSPACE_CODE.md`, `APPSPACE_CORE_EXTRACTION_PLAN.md`, the app-specific samples,
-SQL and scripts (`docs/resources/app-specific/`), and the live test evidence (`docs/test-evidence/`). These are
-reference copies taken from `causeway-app-simplemultitenancy` on 14 Dec 2026. The source project is the one to change.
+`docs/` is the single home for the shared extraction documents and live test evidence:
+`APPSPACE_CORE_EXTRACTION_PLAN.md`, `APP_SPECIFIC_APPSPACE_CODE.md`, the app-specific samples, SQL and scripts
+(`docs/resources/app-specific/`), and the live check outputs (`docs/test-evidence/`). The copies in
+`causeway-app-simplemultitenancy` were deleted on 15 Dec 2026. Edit only the copies here.
+
+`causeway-app-simplemultitenancy/docs/` keeps the webapp-specific documents: the multitenancy recipe, the RLS plan,
+the security token document and two research notes. The samples in `docs/resources/app-specific/` are copies of
+webapp source files in `causeway-app-simplemultitenancy`. Re-copy a sample when its source changes.
