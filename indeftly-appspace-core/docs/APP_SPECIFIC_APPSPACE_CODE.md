@@ -54,7 +54,7 @@ Not copied, but related (see the source paths): `db/postgres/README.md`, `db/pos
 
 ### 2.1 `AppspaceJobRunner` (`java/AppspaceJobRunner.java.txt`)
 
-Runs one piece of work in one appspace, as the job identity `appuser_jobrunner` (`JOB_USER`). It has no framework
+Runs one piece of work in one appspace, as the job identity `appusersm_jobrunner` (`JOB_USER`). It has no framework
 imports other than Spring `@Component`, and it depends on `AppspaceAccessStore`, `AppspaceRequestContext`, and the
 `JobInteraction` port.
 
@@ -104,10 +104,10 @@ Reads `causeway.jobs.appspace-ids`, a comma-separated list of UUIDs, and schedul
 Both migrations are Flyway files in `src/main/resources/db/migration/POSTGRESQL/`. They are the one exception to the
 manual provisioning rule (decided 12 Dec 2026).
 
-- `V2026.12.12.11.05__add_appuser_jobrunner_secman_user.sql` (sample: `sql/`). Creates the Secman user
-  `appuser_jobrunner` (UNLOCKED, no password, so it cannot sign in interactively), the role `approle_jobrunner`,
+- `V2026.12.12.11.05__add_appusersm_jobrunner_secman_user.sql` (sample: `sql/`). Creates the Secman user
+  `appusersm_jobrunner` (UNLOCKED, no password, so it cannot sign in interactively), the role `approlesm_jobrunner`,
   and an `APPSPACE_MEMBER` membership in the `default` appspace only. It is idempotent.
-- `V2026.12.12.11.10__grant_appuser_jobrunner_list_simple_objects.sql` (sample: `sql/`). Grants one permission:
+- `V2026.12.12.11.10__grant_appusersm_jobrunner_list_simple_objects.sql` (sample: `sql/`). Grants one permission:
   `MEMBER VIEWING ALLOW` on `SimpleObjects#listAll`. Any further permission must be a new migration, one row at a time.
 
 Other appspaces need a membership row. Add it with `membership-grant.sql` (section 4) and not with a migration.

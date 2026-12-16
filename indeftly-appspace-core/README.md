@@ -98,15 +98,17 @@ webapp source files in `causeway-app-simplemultitenancy`. Re-copy a sample when 
 
 ## Role names
 
-Naming rule: role names use `approle_`; login and user names use `appuser_`. Names in older documents map as follows:
+Naming rule: database roles use `approle_`; database logins use `appuser_`; Secman roles use `approlesm_`; Secman users use `appusersm_`. Names in older documents map as follows:
 
 | Name in older documents | Current name | Use |
 |---|---|---|
-| `simpleapp_migrator` | `appuser_migrator` | Owns the database, runs Flyway DDL |
-| `simpleapp_runtime` | `appuser_runtime` | Application runtime login, DML only |
-| `appuser_admin` | `approle_admin` | Reserved admin role (not created) |
-| `appuser_approver` | `approle_approver` | Reserved approval role (not created) |
-| `appspace_jobrunner` (Secman user) | `appuser_jobrunner` | Unattended job identity (`JOB_USER`) |
-| `appspace_jobrunner` (Secman role) | `approle_jobrunner` | Role granted to the job user |
+| `simpleapp_migrator` | `appuser_migrator` | Database login, owns the database, runs Flyway DDL |
+| `simpleapp_runtime` | `appuser_runtime` | Database login, application runtime, DML only |
+| `appuser_admin` | `approle_admin` | Reserved database admin role (not created) |
+| `appuser_approver` | `approle_approver` | Reserved database approval role (not created) |
+| `appspace_jobrunner` (Secman user) | `appusersm_jobrunner` | Unattended job identity (`JOB_USER`) |
+| `appspace_jobrunner` (Secman role) | `approlesm_jobrunner` | Secman role granted to the job user |
 
-`appuser_auditor` (login) and `approle_auditor` (group role) keep their names. Test evidence in `docs/test-evidence/` keeps the old names as recorded. Existing databases must be recreated, or have the jobrunner user and role renamed and `flyway repair` run, because migration checksums change.
+`appuser_auditor` (login) and `approle_auditor` (group role) keep their names.
+
+Exceptions to the naming rule: the Secman role `simple-superuser` (seed data in the webapp and `vehicle-passbook-parent`) and the test users `alice` and `sven` keep their names. Test evidence in `docs/test-evidence/` keeps the old names as recorded. Existing databases must be recreated, or have the jobrunner user and role renamed and `flyway repair` run, because migration checksums change.

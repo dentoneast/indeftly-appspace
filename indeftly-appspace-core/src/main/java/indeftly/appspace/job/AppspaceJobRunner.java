@@ -22,8 +22,8 @@ import indeftly.appspace.context.AppspaceRequestContext;
  */
 public class AppspaceJobRunner {
 
-    /** The Secman user name of the unattended job identity (role: approle_jobrunner). One identity serves every appspace. */
-    public static final String JOB_USER = "appuser_jobrunner";
+    /** The Secman user name of the unattended job identity (role: approlesm_jobrunner). One identity serves every appspace. */
+    public static final String JOB_USER = "appusersm_jobrunner";
 
     private static final String PATH_PREFIX = "job:";
     private static final String ACTIVE = "ACTIVE";
