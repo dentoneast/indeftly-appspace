@@ -137,9 +137,9 @@ service in Wicket application metadata and mounts the page at `/wicket/admin/app
 (`java/AdminAppspaceSelectPage.java.txt`) shows a drop-down of the user's memberships. Each choice is checked again
 by `AdminAppspaceSelection.select` on submit, so a client-posted value is not trusted. Both are Causeway/Wicket-bound.
 
-Known gap (plan 4B, "Admin UI" gap item): the expiry and grace rules are enforced on bearer paths only. This page checks
-`ACTIVE` but not `valid_until` or grace. An expired appspace stays selectable in the Admin UI. Reads only, because
-Admin UI writes are psql-only.
+Expiry (resolved 16 Dec 2026): `AdminAppspaceSelection` refuses an appspace past `valid_until` plus `grace_days` (reason
+"expired"), and allows selection inside the grace period. A stored selection that expires is ended by the filter. Live
+check not yet run.
 
 ## 4. Database operations (psql, migrator role)
 
@@ -227,6 +227,6 @@ from an env file. No value is in the repository.
 1. **Resolved by decision 7 (15 Dec 2026).** `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and
    `AdminAppspaceFilter` are in core, because they use only core types. `GraphQlVerifiedUserInterceptor` stays in the
    webapp, because it needs spring-graphql, which core does not allow.
-2. **Expiry on the Admin UI** (section 3.3). Needs a decision: add the `valid_until` and grace check to
-   `AdminAppspaceSelection.refusal`, or accept it with a stated reason.
+2. **Expiry on the Admin UI** (section 3.3). Resolved 16 Dec 2026: the `valid_until` and grace check is in
+   `AdminAppspaceSelection.refusal`, with 11 unit tests. Live check not yet run.
 3. **Job permissions.** Only `SimpleObjects#listAll` is granted. Any new job needs its own migration.

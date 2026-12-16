@@ -16,7 +16,7 @@ import domainapp.webapp.custom.auth.AppspaceAccessStore.Outcome;
 public final class AdminAppspaceSelection {
 
     /** The Wicket session attribute that holds the {@link Selected} value. */
-    public static final String SESSION_ATTRIBUTE = "domainapp.admin.selectedAppspace";
+    public static final String SESSION_ATTRIBUTE = "indeftly.appspace.admin.selectedAppspace";
 
     static final String AUDIT_PATH = "admin:select";
     private static final String ACTIVE = "ACTIVE";

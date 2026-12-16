@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +26,8 @@ class AdminAppspaceSelection_Test {
 
     private static final UUID APPSPACE = UUID.fromString("76ca6779-40f8-4a9c-8847-ea58a5ad8c70");
     private static final String OPERATOR = "ops-alice";
+    private static final Instant NOW = Instant.parse("2026-12-16T12:00:00Z");
+    private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
 
     /** Membership store as a stub. Records every audit row. */
     static final class FakeStore implements AppspaceAccessStore {
@@ -101,6 +107,39 @@ class AdminAppspaceSelection_Test {
         assertFalse(AdminAppspaceSelection.stillAllowed(store, new Selected(OPERATOR, APPSPACE)));
         assertEquals(Outcome.REFUSED, store.audit.get(0).outcome());
         assertEquals("selection ended: no membership", store.audit.get(0).reason());
+    }
+
+    @Test
+    void anAppspaceWithinItsGracePeriodCanStillBeSelected() {
+        store.access = Optional.of(new AppspaceAccess(true, "ACTIVE", NOW.minus(Duration.ofDays(3)), 14));
+
+        assertEquals(Optional.of(new Selected(OPERATOR, APPSPACE)),
+                AdminAppspaceSelection.select(store, OPERATOR, APPSPACE, CLOCK));
+        assertEquals(Outcome.GRANTED, store.audit.get(0).outcome());
+    }
+
+    @Test
+    void anAppspacePastItsGracePeriodCannotBeSelected() {
+        store.access = Optional.of(new AppspaceAccess(true, "ACTIVE", NOW.minus(Duration.ofDays(15)), 14));
+
+        assertEquals(Optional.empty(), AdminAppspaceSelection.select(store, OPERATOR, APPSPACE, CLOCK));
+        assertEquals("expired", store.audit.get(0).reason());
+    }
+
+    @Test
+    void anAppspaceWithNoExpiryCanBeSelected() {
+        store.access = Optional.of(new AppspaceAccess(true, "ACTIVE", null, 0));
+
+        assertEquals(Optional.of(new Selected(OPERATOR, APPSPACE)),
+                AdminAppspaceSelection.select(store, OPERATOR, APPSPACE, CLOCK));
+    }
+
+    @Test
+    void aStoredSelectionEndsWhenTheAppspaceExpiresPastGrace() {
+        store.access = Optional.of(new AppspaceAccess(true, "ACTIVE", NOW.minus(Duration.ofDays(15)), 14));
+
+        assertFalse(AdminAppspaceSelection.stillAllowed(store, new Selected(OPERATOR, APPSPACE), CLOCK));
+        assertEquals("selection ended: expired", store.audit.get(0).reason());
     }
 
     @Test

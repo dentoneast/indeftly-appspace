@@ -47,7 +47,7 @@ extraction plan, decision 4).
 
 ## Tests
 
-87 tests, all passing (`mvn -B test`):
+91 tests, all passing (`mvn -B test`):
 
 | Test | Tests |
 |---|---|
@@ -57,7 +57,7 @@ extraction plan, decision 4).
 | `AppCookieAttributesFilter_Test` | 3 |
 | `AdminUiGateFilter_Test` | 6 |
 | `AppspaceJobRunner_Test` | 8 |
-| `AdminAppspaceSelection_Test` | 7 |
+| `AdminAppspaceSelection_Test` | 11 |
 | `AppspaceAutoConfiguration_Test` | 3 |
 | `AppspaceConfigurationKeys_Test` | 11 |
 | `JdbcAppspaceAccessStore_Test` | 1 |
