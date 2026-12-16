@@ -44,27 +44,27 @@ class CausewayJobInteraction_Test {
     @Test
     void opensTheInteractionForTheNamedUser() throws Exception {
         var contexts = ArgumentCaptor.forClass(InteractionContext.class);
-        interaction.callAs("appspace_jobrunner", () -> "done");
+        interaction.callAs("appuser_jobrunner", () -> "done");
         verify(interactionService).call(contexts.capture(), any());
-        assertEquals("appspace_jobrunner", contexts.getValue().getUser().getName());
+        assertEquals("appuser_jobrunner", contexts.getValue().getUser().getName());
     }
 
     @Test
     void returnsTheResultOfTheWork() {
-        assertEquals(Optional.of("done"), interaction.callAs("appspace_jobrunner", () -> "done"));
+        assertEquals(Optional.of("done"), interaction.callAs("appuser_jobrunner", () -> "done"));
     }
 
     @Test
     void runsTheWorkInATransactionWithinTheInteraction() {
         Callable<String> work = () -> "done";
-        interaction.callAs("appspace_jobrunner", work);
+        interaction.callAs("appuser_jobrunner", work);
         verify(transactionalProcessor).callWithinCurrentTransactionElseCreateNew(work);
     }
 
     @Test
     void aFailedWorkPropagatesItsFailure() {
         var failure = assertThrows(IllegalStateException.class,
-                () -> interaction.callAs("appspace_jobrunner", () -> {
+                () -> interaction.callAs("appuser_jobrunner", () -> {
                     throw new IllegalStateException("work failed");
                 }));
         assertEquals("work failed", failure.getMessage());

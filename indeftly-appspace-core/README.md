@@ -95,3 +95,18 @@ Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_
 `causeway-app-simplemultitenancy/docs/` keeps the webapp-specific documents: the multitenancy recipe, the RLS plan,
 the security token document and two research notes. The samples in `docs/resources/app-specific/` are copies of
 webapp source files in `causeway-app-simplemultitenancy`. Re-copy a sample when its source changes.
+
+## Role names
+
+Naming rule: role names use `approle_`; login and user names use `appuser_`. Names in older documents map as follows:
+
+| Name in older documents | Current name | Use |
+|---|---|---|
+| `simpleapp_migrator` | `appuser_migrator` | Owns the database, runs Flyway DDL |
+| `simpleapp_runtime` | `appuser_runtime` | Application runtime login, DML only |
+| `appuser_admin` | `approle_admin` | Reserved admin role (not created) |
+| `appuser_approver` | `approle_approver` | Reserved approval role (not created) |
+| `appspace_jobrunner` (Secman user) | `appuser_jobrunner` | Unattended job identity (`JOB_USER`) |
+| `appspace_jobrunner` (Secman role) | `approle_jobrunner` | Role granted to the job user |
+
+`appuser_auditor` (login) and `approle_auditor` (group role) keep their names. Test evidence in `docs/test-evidence/` keeps the old names as recorded. Existing databases must be recreated, or have the jobrunner user and role renamed and `flyway repair` run, because migration checksums change.
