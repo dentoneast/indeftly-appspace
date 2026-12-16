@@ -1,0 +1,13 @@
+PASS | /graphql: sven, default (member) control                       | 200   | 200
+PASS |   body has data                                                | 1     | 1
+PASS | /graphql: sven, second (member) control                        | 200   | 200
+PASS |   body has data                                                | 1     | 1
+PASS | /graphql: sven, acme (non-member appspace)                     | 403   | 403
+PASS |   body has no data                                             | 0     | 0
+PASS | /graphql: alice, default (no membership)                       | 403   | 403
+PASS |   body has no data                                             | 0     | 0
+PASS | /graphql: secman-admin, second (no membership)                 | 403   | 403
+PASS |   body has no data                                             | 0     | 0
+PASS | /graphql: no bearer                                            | 401   | 401
+
+PASS=11 FAIL=0
