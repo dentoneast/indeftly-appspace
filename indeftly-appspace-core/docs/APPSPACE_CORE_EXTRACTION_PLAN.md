@@ -9,7 +9,7 @@ parent POM. Copies only: the webapp is unchanged. See each module's README.md.
 ## 1. Current state
 
 - All appspace and bearer code lives in the `webapp` module under `domainapp.webapp.custom` (`appspace`, `auth`). There is no shared module.
-- The Postgres appspace schema (`appspaces_control`: `func_check_access`, `func_record_access`, `func_list_memberships`) is in `webapp/db/postgres`, not in Java.
+- The Postgres appspace schema (`appspaces_control`: `func_check_access`, `func_record_access`, `func_list_memberships`) is in `indeftly-appspace-core/src/main/resources/db/appspace/POSTGRESQL`, not in Java.
 - The existing `indeftly-beantools` project is a precedent for a shared Indeftly library.
 
 ## 2. Proposed modules
@@ -61,7 +61,8 @@ Each Causeway-aware class extends or wires a core type. The core type keeps the 
 ### 2.3 Stays in each application
 
 - `GraphQlVerifiedUserInterceptor` (`webapp/.../custom/auth`). It needs spring-graphql, which core does not allow (decision 7).
-- Application jobs (for example `SampleJob`), application properties and the provisioning scripts in `webapp/db/postgres`.
+- Application jobs (for example `SampleJob`), application properties and the application's own schema migrations in `webapp/src/main/resources/db/migration/POSTGRESQL`.
+- The shared provisioning scripts are in `indeftly-appspace-core/db/postgres` (moved 17 Dec 2026). The `appspaces_control` migrations are in `indeftly-appspace-core/src/main/resources/db/appspace/POSTGRESQL`. Only the Secman check is in `indeftly-appspace-causeway-core/db/postgres`.
 
 `AppspaceJobRunner` and `JobInteraction` are no longer app-specific. They moved to core under decision 7. Full inventory and test scripts: `APP_SPECIFIC_APPSPACE_CODE.md` and `resources/app-specific/`. Section 8 item 1 of that document is decided by decision 7 and is implemented. The document is updated to match (15 Dec 2026).
 

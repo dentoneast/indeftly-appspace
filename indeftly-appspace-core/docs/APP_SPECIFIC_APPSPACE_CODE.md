@@ -34,20 +34,20 @@ the class. Items marked "not assigned" are open decisions. See section 3.
 | EclipseLink connection context | `indeftly-appspace-eclipselink-core/.../eclipselink/AppspaceSessionListener.java` | `java/AppspaceSessionListener.java.txt` | `indeftly-appspace-eclipselink-core` (done 15 Dec 2026) |
 | Job role provisioning | `db/migration/POSTGRESQL/V2026.12.12.11.05__…sql` | `sql/V2026.12.12.11.05__…sql` | App (Flyway, this database) |
 | Job role grant | `db/migration/POSTGRESQL/V2026.12.12.11.10__…sql` | `sql/V2026.12.12.11.10__…sql` | App (Flyway, this database) |
-| Appspace provisioning | `db/postgres/appspace-provision.sql` | `sql/appspace-provision.sql` | App (DB operations) |
-| Plan change | `db/postgres/appspace-plan-change.sql` | `sql/appspace-plan-change.sql` | App (DB operations) |
-| Membership grant | `db/postgres/membership-grant.sql` | `sql/membership-grant.sql` | App (DB operations) |
-| Break-glass fix | `db/postgres/break-glass-fix.sql` | `sql/break-glass-fix.sql` | App (DB operations) |
-| Setup runner | `db/postgres/setup.sh` | `scripts/setup.sh` | App (DB operations) |
-| Per-appspace generator | `db/postgres/appspace-generate.sh` | `scripts/appspace-generate.sh` | App (DB operations) |
+| Appspace provisioning | `indeftly-appspace-core/db/postgres/appspace-provision.sql` | `sql/appspace-provision.sql` | Core (DB operations, moved 17 Dec 2026) |
+| Plan change | `indeftly-appspace-core/db/postgres/appspace-plan-change.sql` | `sql/appspace-plan-change.sql` | Core (DB operations, moved 17 Dec 2026) |
+| Membership grant | `indeftly-appspace-core/db/postgres/membership-grant.sql` | `sql/membership-grant.sql` | Core (DB operations, moved 17 Dec 2026) |
+| Break-glass fix | `webapp/db/postgres/break-glass-fix.sql` | `sql/break-glass-fix.sql` | App (DB operations) |
+| Setup runner | `webapp/db/postgres/setup.sh` | `scripts/setup.sh` | App (DB operations) |
+| Per-appspace generator | `indeftly-appspace-core/db/postgres/appspace-generate.sh` | `scripts/appspace-generate.sh` | Core (DB operations, moved 17 Dec 2026) |
 | Test: job runner | `indeftly-appspace-core/src/test/.../job/AppspaceJobRunner_Test.java` | `java/AppspaceJobRunner_Test.java.txt` | Core (moved with the class) |
 | Test: session listener | `indeftly-appspace-eclipselink-core/src/test/.../AppspaceSessionListener_Test.java` | `java/AppspaceSessionListener_Test.java.txt` | EclipseLink module (moved with the class) |
 | Live test fixtures | `docs/test-evidence/2026-12-14-session-and-client-api/` | `scripts/mk.py`, `scripts/start-app.sh` | App (test only) |
 | Live test scripts | same folder | `scripts/bearer-cookie-test.sh`, `admin-cookie-test.sh`, `cookie-reuse-test.sh`, `fixation-test.sh`, `idle-test.sh` | App (test only) |
 
-Not copied, but related (see the source paths): `db/postgres/README.md`, `db/postgres/BREAK_GLASS_RUNBOOK.md`,
-`db/postgres/01-roles.sql` to `04-verify.sql` (roles, database, grants, verify), `db/postgres/templates/`,
-`db/postgres/generated/` (generated output, git-ignored), `config/application-POSTGRESQL.properties`, the
+Not copied, but related (see the source paths): `webapp/db/postgres/README.md`, `webapp/db/postgres/BREAK_GLASS_RUNBOOK.md`,
+`webapp/db/postgres/01-roles.sql` to `04-verify.sql` (roles, database, grants, verify), `indeftly-appspace-core/db/postgres/templates/`,
+`indeftly-appspace-core/db/postgres/generated/` (generated output, git-ignored), `config/application-POSTGRESQL.properties`, the
 `SampleJob_Test`, `QuartzModule_Test` and `AppspaceJobRunner_Test` tests in `webapp/src/test`.
 
 ## 2. Unattended jobs (plan 4B, J1)
@@ -143,7 +143,7 @@ check not yet run.
 
 ## 4. Database operations (psql, migrator role)
 
-These scripts run as `appuser_migrator`. They are not run by the application. The `db/postgres/README.md` has the
+These scripts run as `appuser_migrator`. They are not run by the application. The `webapp/db/postgres/README.md` has the
 order of operations.
 
 | Script | Sample | Purpose | Notes |
@@ -155,8 +155,8 @@ order of operations.
 | `appspace-generate.sh` | `scripts/appspace-generate.sh` | Writes per-appspace scripts and instructions to `generated/<slug>/` | Calls the three scripts above with `\ir`. Output is git-ignored. Environment variable names only, never values. |
 | `break-glass-fix.sql` | `sql/break-glass-fix.sql` | One break-glass fix in one transaction | Copy per incident and edit only the `FIX` statement. Must give the operator, ticket, reason, appspace and `expected_rows`. Other counts roll back. The procedure is in `db/postgres/BREAK_GLASS_RUNBOOK.md`. |
 
-Operator steps for a new appspace, with the generator: see `db/postgres/README.md`. The generator's `INSTRUCTIONS.md`
-for an example slug is in `db/postgres/generated/acme-test/`.
+Operator steps for a new appspace, with the generator: see `db/postgres/README.md`. The generator writes its output to
+`indeftly-appspace-core/db/postgres/generated/<slug>/` (git-ignored). The demo keeps no generated output (17 Dec 2026).
 
 ## 5. Other app-specific code
 
