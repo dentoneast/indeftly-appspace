@@ -148,7 +148,7 @@ order of operations.
 
 | Script | Sample | Purpose | Notes |
 |---|---|---|---|
-| `setup.sh` | `scripts/setup.sh` | Runner for `01`–`04`: `init`, `grants`, `verify` | Reads `PG_MIGRATOR_PASSWORD` and `PG_RUNTIME_PASSWORD` from the environment. Passwords are not stored. |
+| `setup.sh` | `scripts/setup.sh` | Runner for `01`–`04`: `init`, `grants`, `verify` | Reads `PG_MIGRATOR_PASSWORD` and `PG_RUNTIME_PASSWORD` from the environment. Passwords are not stored. `01-roles.sql` sets only the two application logins, never the admin login (18 Dec 2026). |
 | `appspace-provision.sql` | `sql/appspace-provision.sql` | Registers an appspace in `appspaces_control.appspace_registry` | Required: `slug`, `display_name`. Reserved slugs are refused. Slugs are never changed here. |
 | `appspace-plan-change.sql` | `sql/appspace-plan-change.sql` | Changes plan, expiry, grace or status | Only the variables given are changed. |
 | `membership-grant.sql` | `sql/membership-grant.sql` | Grants or revokes a user's membership | Membership is checked on every request. |
