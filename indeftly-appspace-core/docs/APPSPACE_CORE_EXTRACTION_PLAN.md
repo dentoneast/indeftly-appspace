@@ -9,7 +9,7 @@ parent POM. Copies only: the webapp is unchanged. See each module's README.md.
 ## 1. Current state
 
 - All appspace and bearer code lives in the `webapp` module under `domainapp.webapp.custom` (`appspace`, `auth`). There is no shared module.
-- The Postgres appspace schema (`appspaces_control`: `func_check_access`, `func_record_access`, `func_list_memberships`) is in `indeftly-appspace-core/src/main/resources/db/appspace/POSTGRESQL`, not in Java.
+- The Postgres appspace schema (`appspaces_directory`, formerly `appspaces_control`, renamed 18 Dec 2026: `func_check_access`, `func_record_access`, `func_list_memberships`) is in `indeftly-appspace-core/src/main/resources/db/appspace/POSTGRESQL`, not in Java.
 - The existing `indeftly-beantools` project is a precedent for a shared Indeftly library.
 
 ## 2. Proposed modules
@@ -27,7 +27,7 @@ Dependency direction: the Causeway and EclipseLink modules depend on core. Core 
 | Class | Notes |
 |---|---|
 | `AppspaceAccessStore` (interface and nested types) | Store contract |
-| `JdbcAppspaceAccessStore` | Calls the `appspaces_control` functions. The unlocked-user check comes from the `UnlockedUserCheck` port (new in 15 Dec 2026 split) |
+| `JdbcAppspaceAccessStore` | Calls the `appspaces_directory` functions (formerly `appspaces_control`; the schema name is configurable with `indeftly.appspace.directory.schema`). The unlocked-user check comes from the `UnlockedUserCheck` port (new in 15 Dec 2026 split) |
 | `UnlockedUserCheck` | Port: is the user known and unlocked. Core supplies no implementation; startup fails without one, unless the app supplies its own `AppspaceAccessStore` |
 | `AppspaceAccessGate` | Membership, status, expiry and grace decision |
 | `AppspaceRequestContext` | ThreadLocal, cleared in `finally` |
@@ -62,7 +62,7 @@ Each Causeway-aware class extends or wires a core type. The core type keeps the 
 
 - `GraphQlVerifiedUserInterceptor` (`webapp/.../custom/auth`). It needs spring-graphql, which core does not allow (decision 7).
 - Application jobs (for example `SampleJob`), application properties and the application's own schema migrations in `webapp/src/main/resources/db/migration/POSTGRESQL`.
-- The shared provisioning scripts are in `indeftly-appspace-core/db/postgres` (moved 17 Dec 2026). The `appspaces_control` migrations are in `indeftly-appspace-core/src/main/resources/db/appspace/POSTGRESQL`. Only the Secman check is in `indeftly-appspace-causeway-core/db/postgres`.
+- The shared provisioning scripts are in `indeftly-appspace-core/db/postgres` (moved 17 Dec 2026). The `appspaces_directory` migrations (formerly `appspaces_control`; the rename is `V2026.12.19.10.00` in the application) are in `indeftly-appspace-core/src/main/resources/db/appspace/POSTGRESQL`. Only the Secman check is in `indeftly-appspace-causeway-core/db/postgres`.
 
 `AppspaceJobRunner` and `JobInteraction` are no longer app-specific. They moved to core under decision 7. Full inventory and test scripts: `APP_SPECIFIC_APPSPACE_CODE.md` and `resources/app-specific/`. Section 8 item 1 of that document is decided by decision 7 and is implemented. The document is updated to match (15 Dec 2026).
 
@@ -86,7 +86,7 @@ An application that uses neither Causeway nor EclipseLink needs only the core mo
 | 2 | Causeway-aware module `indeftly-appspace-causeway-core` is created now, and depends on core. | Decided 14 Dec 2026 |
 | 3 | `AppspaceSessionListener` moves to `indeftly-appspace-eclipselink-core`, which depends on core. | Decided 14 Dec 2026 (option A) |
 | 4 | Configuration keys: keep the current key names through Phases 1 to 4, so there is no behaviour change. Moving them under `indeftly.appspace.*` is a separate change in Phase 5 with its own tests. **Done 15 Dec 2026 for the Spring-bound keys:** `indeftly.appspace.auth.{jwk-set-uri,issuer,audience}` and `indeftly.appspace.cookies.secure`. The former keys are still read as a fallback when the new key is unset. **Not moved, closed 15 Dec 2026:** `eclipselink.session-event-listener`, `eclipselink.appspace.{default-id,search-path}` keep their names. Causeway forwards only `eclipselink.*` properties into the EclipseLink session, and the listener reads them from there. The rename covers only the Spring-bound keys, with no behaviour change. No bridge is planned. | Decided 14 Dec 2026 (Phase 0); amended and closed 15 Dec 2026 |
-| 5 | Database ownership: the library ships the SQL as versioned, documented resources. Each application applies it through its own Flyway. Applications sharing a database must run the same `appspaces_control` version. | Decided 14 Dec 2026 (Phase 0) |
+| 5 | Database ownership: the library ships the SQL as versioned, documented resources. Each application applies it through its own Flyway. Applications sharing a database must run the same `appspaces_directory` version (formerly `appspaces_control`, renamed 18 Dec 2026). | Decided 14 Dec 2026 (Phase 0) |
 | 6 | Location and build: groupId `indeftly-appspace`; artifactId equals the project name (`indeftly-appspace-core`, `indeftly-appspace-causeway-core`, `indeftly-appspace-eclipselink-core`). Location `/home/dentoneast/Development/projects/indeftly/<artifactId>`, each with its own parent POM and structure modelled on `fsl-tally-core`. | Decided 14 Dec 2026 (Phase 0) |
 | 7 | Classes in `APP_SPECIFIC_APPSPACE_CODE.md` section 8, item 1: `AppspaceJobRunner`, `JobInteraction`, `AdminAppspaceSelection` and `AdminAppspaceFilter` move to core, because they use only core types (Spring Web and servlet are in core's allowed set). `GraphQlVerifiedUserInterceptor` stays in the webapp, because it needs spring-graphql, which core does not allow. This overrides the 2.3 bullet. | Decided 14 Dec 2026 (Phase 0). Implemented: core packages `job`, `admin`, `filter` (checked 15 Dec 2026) |
 | 8 | Core sub-packages: `auth` (`BearerTokenVerifier`), `filter` (servlet filters), `access` (gate, store, JDBC store), `admin` (`AdminAppspaceSelection`), `job` (`AppspaceJobRunner`, `JobInteraction`), `context` (`AppspaceRequestContext`). `AppspaceAutoConfiguration` stays at `indeftly.appspace`. | Decided 14 Dec 2026 (Phase 2) |
@@ -254,7 +254,7 @@ Decisions 1 to 9 are all decided (section 3). All open items are resolved.
 
 1. ~~**`eclipselink.*` key bridge**~~ (decision 4) Resolved 15 Dec 2026: the `eclipselink.*` keys keep their names, with no bridge and no behaviour change. Only the Spring-bound keys were renamed (see Phase 5).
 2. ~~**`AdminUiGateFilter` profile name**~~ Resolved 15 Dec 2026: the profile name is configurable with `indeftly.appspace.admin-ui.profile`. The default is `ADMIN_UI`, so no deployment changes. Core tests: `AdminUiGateFilter_Test` (6) and `AppspaceConfigurationKeys_Test` (11).
-3. ~~**`JdbcAppspaceAccessStore` Causeway table.**~~ Resolved 15 Dec 2026 (commit `1fce79c`; tests green: core 73, causeway 29, webapp 8). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three `appspaces_control` methods. Checked live on 15 Dec after the split (see Phase 5).
+3. ~~**`JdbcAppspaceAccessStore` Causeway table.**~~ Resolved 15 Dec 2026 (commit `1fce79c`; tests green: core 73, causeway 29, webapp 8). The Secman query moved to `CausewaySecmanUnlockedUserCheck` in the causeway module, behind core's `UnlockedUserCheck` port. Core's store keeps the three directory functions (called `appspaces_control` until the 18 Dec 2026 rename). Checked live on 15 Dec after the split (see Phase 5).
 4. ~~**`CausewayJobInteraction`**~~ Resolved 15 Dec 2026: moved to `indeftly-appspace-causeway-core` (package `indeftly.appspace.causeway.job`), listed in 2.2, decision 9. The webapp copy was deleted. Causeway-core tests pass (33 including the bridge tests) and the webapp suite passes (13 tests).
 5. ~~**Idle-expiry live test**~~ Resolved 15 Dec 2026 with a 60-second app on port 38082: session expired after 75 s idle, as on 14 Dec (`2026-12-15-idle-expiry-live-check/`). The 15-minute default was also run: 960 s idle, redirect to `/wicket/signin` (`2026-12-15-idle-expiry-default-timeout/`).
 6. ~~**Listener live check.**~~ Resolved 15 Dec 2026. On a live run against the POSTGRESQL profile, the listener set `app.current_appspace` to the verified token's appspace (default `…0001` and second `…0002`) and to the default-id for a session request with no bearer token. It set `search_path` to `simple, public` each time and reset both on release. Statement logging captured the bound values (`docs/test-evidence/2026-12-15-listener-live-check/`).

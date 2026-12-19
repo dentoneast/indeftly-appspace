@@ -15,9 +15,15 @@
 
 \echo 'Users holding causeway.sudo or a perspective role (must be internal operators only):'
 
+-- directory_schema: the appspace directory schema (default appspaces_directory; must match indeftly.appspace.directory.schema).
+\if :{?directory_schema}
+\else
+\set directory_schema appspaces_directory
+\endif
+
 SELECT u.username,
        r.name AS role_name,
-       (SELECT count(*) FROM appspaces_control.appspace_membership m WHERE m.username = u.username) AS membership_count
+       (SELECT count(*) FROM :"directory_schema".appspace_membership m WHERE m.username = u.username) AS membership_count
 FROM causewayextsecman.applicationuser u
 JOIN causewayextsecman.applicationuserroles ur ON ur.userid = u.id
 JOIN causewayextsecman.applicationrole r      ON r.id = ur.roleid

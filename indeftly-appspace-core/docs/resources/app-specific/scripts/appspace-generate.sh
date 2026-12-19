@@ -23,7 +23,7 @@
 # Options:
 #   --slug           required. Lower-case slug (same rule as the table CHECK). Reserved slugs are refused.
 #   --display-name   required. 1-120 characters: letters, digits, space and . , & ( ) _ -
-#   --plan           required. A plan code in appspaces_control.appspace_plan (for example STANDARD)
+#   --plan           required. A plan code in appspaces_directory.appspace_plan (formerly appspaces_control; renamed 18 Dec 2026) (for example STANDARD)
 #   --grace-days     optional. 0-365. Omitted = unchanged (14 for a new appspace)
 #   --valid-until    optional. ISO 8601 with offset, or 'none'. Omitted = unchanged (no expiry for a new appspace)
 #   --member         optional, repeatable. user[:ROLE]. ROLE defaults to APPSPACE_MEMBER

@@ -44,6 +44,11 @@ public class AppspaceAutoConfiguration {
     public static final String COOKIES_SECURE = "indeftly.appspace.cookies.secure";
     /** Spring profile that enables the Wicket Admin UI. Default {@code ADMIN_UI}. */
     public static final String ADMIN_UI_PROFILE = "indeftly.appspace.admin-ui.profile";
+    /**
+     * Name of the schema that holds the appspace registry, plan, membership and audit objects. Default
+     * {@link JdbcAppspaceAccessStore#DEFAULT_DIRECTORY_SCHEMA}. Must match the Flyway rename migration in the application.
+     */
+    public static final String DIRECTORY_SCHEMA = "indeftly.appspace.directory.schema";
 
     /** Former key, read only when {@link #ISSUER} is unset. */
     static final String LEGACY_ISSUER = "causeway.auth.bearer.issuer";
@@ -62,13 +67,15 @@ public class AppspaceAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public AppspaceAccessStore appspaceAccessStore(final DataSource dataSource,
-            final ObjectProvider<UnlockedUserCheck> unlockedUsers) {
+            final ObjectProvider<UnlockedUserCheck> unlockedUsers,
+            @Value("${" + DIRECTORY_SCHEMA + ":" + JdbcAppspaceAccessStore.DEFAULT_DIRECTORY_SCHEMA + "}")
+            final String directorySchema) {
         final UnlockedUserCheck check = unlockedUsers.getIfAvailable();
         if (check == null) {
             throw new IllegalStateException("No UnlockedUserCheck bean. Provide one, for example with"
                     + " indeftly-appspace-causeway-core on a Causeway application, or supply your own AppspaceAccessStore.");
         }
-        return new JdbcAppspaceAccessStore(dataSource, check);
+        return new JdbcAppspaceAccessStore(dataSource, check, directorySchema);
     }
 
     @Bean

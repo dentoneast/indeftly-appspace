@@ -8,7 +8,8 @@ import java.util.UUID;
 /**
  * Data access for the per-request access gate: Secman user state, appspace membership and the access audit.
  * <p>
- * The PostgreSQL implementation calls only {@code appspaces_control} functions and reads the Secman user table
+ * The PostgreSQL implementation calls only functions in the appspace directory schema (configured name, default
+ * {@code appspaces_directory}) and reads the Secman user table
  * (see V2026.12.11.10.00). The runtime role has no direct access to the membership or audit tables.
  */
 public interface AppspaceAccessStore {
@@ -53,7 +54,7 @@ public interface AppspaceAccessStore {
 
     /**
      * The appspaces the user is a member of. The default returns none, so a store that does not override it offers no
-     * choice (fail closed). The PostgreSQL store calls {@code appspaces_control.func_list_memberships}.
+     * choice (fail closed). The PostgreSQL store calls the {@code func_list_memberships} function in the directory schema.
      */
     default List<AppspaceChoice> memberships(String username) {
         return List.of();

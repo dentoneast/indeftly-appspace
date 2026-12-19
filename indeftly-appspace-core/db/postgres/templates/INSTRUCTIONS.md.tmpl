@@ -6,6 +6,7 @@ Regenerate this folder rather than editing it. Hashes of every file are in `mani
 | Item | Value |
 |---|---|
 | Slug | `{{SLUG}}` |
+| Directory schema | `{{DIRECTORY_SCHEMA}}` (must equal `indeftly.appspace.directory.schema` in the application) |
 | Display name | {{DISPLAY_NAME}} |
 | Plan | `{{PLAN_CODE}}` |
 | Expiry (`valid_until`) | {{VALID_UNTIL_TEXT}} |
@@ -15,7 +16,7 @@ Regenerate this folder rather than editing it. Hashes of every file are in `mani
 
 ## Before you start
 
-1. The Flyway migrations are applied, including `V2026.12.12.10.00`. `appspaces_control.appspace_plan` exists.
+1. The Flyway migrations are applied, including `V2026.12.12.10.00` (plan table) and `V2026.12.19.10.00` (directory schema rename). `{{DIRECTORY_SCHEMA}}.appspace_plan` exists.
 2. Role and grant scripts for the application have been run (its `setup.sh grants`).
 3. Each member has a Secman user, created in the Causeway admin. A membership for an unknown user is refused.
 4. Connection settings come from environment variables. Set them in your shell or `.pgpass`. Do not paste values into a file or a ticket.
@@ -50,22 +51,22 @@ Run from this folder. Each step stops on the first error (`ON_ERROR_STOP`).
 
    ```bash
    psql -X -v ON_ERROR_STOP=1 -d "$APP_DB" -U "$PGUSER" -v slug={{SLUG}} -v status=ACTIVE \
-        -f {{SCRIPTS_REL}}/appspace-plan-change.sql
+        -v directory_schema={{DIRECTORY_SCHEMA}} -f {{SCRIPTS_REL}}/appspace-plan-change.sql
    ```
 
-5. **Test one member** by signing in with a token for that user and `appspace_id` for this appspace. The request must be granted, and a row must appear in `appspaces_control.access_audit`.
+5. **Test one member** by signing in with a token for that user and `appspace_id` for this appspace. The request must be granted, and a row must appear in `{{DIRECTORY_SCHEMA}}.access_audit`.
 
 ## Later changes
 
 | Change | Command (from this folder, with the same `PGUSER`/`APP_DB` as above) |
 |---|---|
-| Change plan | `-v slug={{SLUG}} -v plan_code=STANDARD -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
-| Set expiry | `-v slug={{SLUG}} -v valid_until=2027-06-30T23:59:59Z -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
-| Remove expiry | `-v slug={{SLUG}} -v valid_until=none -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
-| Set grace days | `-v slug={{SLUG}} -v grace_days=30 -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
-| Suspend | `-v slug={{SLUG}} -v status=SUSPENDED -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
-| Grant a member | `-v slug={{SLUG}} -v username=NAME -v role=APPSPACE_MEMBER -f {{SCRIPTS_REL}}/membership-grant.sql` |
-| Revoke a member | `-v slug={{SLUG}} -v username=NAME -v action=revoke -f {{SCRIPTS_REL}}/membership-grant.sql` |
+| Change plan | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v plan_code=STANDARD -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
+| Set expiry | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v valid_until=2027-06-30T23:59:59Z -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
+| Remove expiry | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v valid_until=none -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
+| Set grace days | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v grace_days=30 -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
+| Suspend | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v status=SUSPENDED -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
+| Grant a member | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v username=NAME -v role=APPSPACE_MEMBER -f {{SCRIPTS_REL}}/membership-grant.sql` |
+| Revoke a member | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v username=NAME -v action=revoke -f {{SCRIPTS_REL}}/membership-grant.sql` |
 
 Changes take effect on the next request. No restart is needed.
 
@@ -75,4 +76,4 @@ Changes take effect on the next request. No restart is needed.
 - **Cookie and session access is not covered by the grace or PENDING checks.** Only bearer-token requests pass through the gate. Test the UI path separately before relying on grace or PENDING for it.
 - **GraphQL during grace: all POSTs are refused.** GraphQL sends queries and mutations both as POST, and the body is not read, so reads over `/graphql` are refused during grace too (fail closed).
 - **Plan limits are enforced.** A membership grant over the plan's user limit is refused. The record limit (`max_records`) is enforced by the database on writes to each tenant table that has the limit triggers attached, and refuses the insert with "plan record limit reached".
-- Plan limit values are set in `appspaces_control.appspace_plan`; they are NULL (unlimited) until an operator sets them.
+- Plan limit values are set in `{{DIRECTORY_SCHEMA}}.appspace_plan`; they are NULL (unlimited) until an operator sets them.

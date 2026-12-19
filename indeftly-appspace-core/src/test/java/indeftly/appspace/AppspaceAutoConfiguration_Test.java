@@ -49,4 +49,23 @@ class AppspaceAutoConfiguration_Test {
             assertThat(context.getBean(AppspaceAccessStore.class)).isSameAs(own);
         });
     }
+
+    @Test
+    void directorySchemaIsConfigurableAndAcceptsAPlainName() {
+        var check = mock(UnlockedUserCheck.class);
+
+        runner.withBean(UnlockedUserCheck.class, () -> check)
+                .withPropertyValues(AppspaceAutoConfiguration.DIRECTORY_SCHEMA + "=custom_directory")
+                .run(context -> assertThat(context).hasNotFailed());
+    }
+
+    @Test
+    void startupFailsOnAnInvalidDirectorySchemaName() {
+        var check = mock(UnlockedUserCheck.class);
+
+        runner.withBean(UnlockedUserCheck.class, () -> check)
+                .withPropertyValues(AppspaceAutoConfiguration.DIRECTORY_SCHEMA + "=appspaces-control")
+                .run(context -> assertThat(context).getFailure()
+                        .hasStackTraceContaining("indeftly.appspace.directory.schema"));
+    }
 }

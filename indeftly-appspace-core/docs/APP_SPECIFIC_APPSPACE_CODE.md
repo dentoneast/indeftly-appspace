@@ -8,6 +8,8 @@ which classes move into `indeftly-appspace-core`, `indeftly-appspace-causeway-co
 `indeftly-appspace-eclipselink-core`. This document explains the code that is not covered there, and the artifacts
 the other modules depend on.
 
+Historical note (18 Dec 2026): the directory schema was renamed from `appspaces_control` to `appspaces_directory`, and the default slug from `default` to `appspace000`. The samples below still show the 14 Dec 2026 names because they are snapshots. Current names are in the live sources.
+
 The explained code samples are in `resources/app-specific/`. Each file there is a verbatim copy of the file at the
 source path shown, as it was on 14 Dec 2026, before the 15 Dec split. Paths are relative to the webapp, or to the module
 named in the row where the class has moved. The samples are not re-copied. Change the live source, not the sample.
@@ -149,7 +151,7 @@ order of operations.
 | Script | Sample | Purpose | Notes |
 |---|---|---|---|
 | `setup.sh` | `scripts/setup.sh` | Runner for `01`–`04`: `init`, `grants`, `verify` | Reads `PG_MIGRATOR_PASSWORD` and `PG_RUNTIME_PASSWORD` from the environment. Passwords are not stored. `01-roles.sql` sets only the two application logins, never the admin login (18 Dec 2026). |
-| `appspace-provision.sql` | `sql/appspace-provision.sql` | Registers an appspace in `appspaces_control.appspace_registry` | Required: `slug`, `display_name`. Reserved slugs are refused, including `appspace000` (the default appspace, decided 18 Dec 2026). Slugs are never changed here. Slugs such as `appspace000` are names only: schema per appspace is a separate decision. |
+| `appspace-provision.sql` | `sql/appspace-provision.sql` | Registers an appspace in `appspaces_directory.appspace_registry` (formerly `appspaces_control`, renamed 18 Dec 2026; the script takes `directory_schema`) | Required: `slug`, `display_name`. Reserved slugs are refused, including `appspace000` (the default appspace, decided 18 Dec 2026). Slugs are never changed here. Slugs such as `appspace000` are names only: schema per appspace is a separate decision. |
 | `appspace-plan-change.sql` | `sql/appspace-plan-change.sql` | Changes plan, expiry, grace or status | Only the variables given are changed. |
 | `membership-grant.sql` | `sql/membership-grant.sql` | Grants or revokes a user's membership | Membership is checked on every request. |
 | `appspace-generate.sh` | `scripts/appspace-generate.sh` | Writes per-appspace scripts and instructions to `generated/<slug>/` | Calls the three scripts above with `\ir`. Output is git-ignored. Environment variable names only, never values. |

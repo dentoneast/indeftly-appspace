@@ -19,7 +19,7 @@ Framework-neutral appspace and bearer-auth logic. Phases 1 and 2 of the appspace
 | `indeftly.appspace.filter` | `AdminAppspaceFilter` | Re-checks the Admin UI appspace selection on each request |
 | `indeftly.appspace.access` | `AppspaceAccessGate` | Membership, status, expiry and grace decision |
 | `indeftly.appspace.access` | `AppspaceAccessStore` | Store contract and nested types (`AppspaceAccess`, `AuditEntry`, `Outcome`) |
-| `indeftly.appspace.access` | `JdbcAppspaceAccessStore` | Calls the `appspaces_control` functions over JDBC |
+| `indeftly.appspace.access` | `JdbcAppspaceAccessStore` | Calls the appspace directory functions (default schema `appspaces_directory`) over JDBC |
 | `indeftly.appspace.access` | `UnlockedUserCheck` | Port: whether the user exists and is unlocked (implemented by the Causeway module) |
 | `indeftly.appspace.admin` | `AdminAppspaceSelection` | Admin UI appspace selection model |
 | `indeftly.appspace.job` | `AppspaceJobRunner` | Runs work in one appspace as the job identity |
@@ -38,6 +38,7 @@ No class in this module is a Spring component. `AppspaceAutoConfiguration` (regi
   (the verifier refuses every token when any is unset)
 - `indeftly.appspace.cookies.secure` (default `false`)
 - `indeftly.appspace.admin-ui.profile` (default `ADMIN_UI`): the Spring profile that enables `/wicket`. Blank values are rejected.
+- `indeftly.appspace.directory.schema` (default `appspaces_directory`): the schema that holds the appspace registry, memberships, plans and functions. It must match the schema the database was migrated with. It must be lower-case letters, digits and underscores (1-63 characters, not starting with a digit), and not `public` or `pg_*`. Any other value is refused at startup, before SQL is built from it.
 
 The former keys `causeway.auth.bearer.{jwk-set-uri,issuer,audience}` and `domainapp.cookies.secure` are still read when
 the new key is unset. A new key always wins. The `eclipselink.*` keys for the session listener are unchanged (see the
@@ -116,5 +117,17 @@ Exceptions to the naming rule: the Secman role `simple-superuser` (seed data in 
 ## Appspace slugs
 
 - The default appspace is `00000000-0000-0000-0000-000000000001` with the slug `appspace000` (decided 18 Dec 2026). Before that its slug was `default`. The application's migration `V2026.12.18.10.00` renames it. The UUID and `eclipselink.appspace.default-id` are unchanged.
-- Slugs such as `appspace000` and `appspace001` are names only. They do not select a schema. Schema per appspace is a separate decision and is not made. Every table stays in `simple`, and the registry stays in `appspaces_control`.
+- Slugs such as `appspace000` and `appspace001` are names only. They do not select a schema. Schema per appspace is a separate decision and is not made. Every table stays in `simple`, and the registry stays in the directory schema (`appspaces_directory` by default).
 - Reserved slugs are refused by `appspace-provision.sql` and `appspace-generate.sh`. The list includes `appspace000`.
+- The generator (`db/postgres/appspace-generate.sh`) takes `--slug` as optional. Without it, the next free `appspaceNNN` is read from the registry (all statuses, so slugs are not reused). A given slug must match `appspaceNNN` and pass the reserved list. Slug format: `appspace` followed by three digits (decided 18 Dec 2026).
+
+## Directory schema name
+
+- The schema is `appspaces_directory` (decided 18 Dec 2026). It was `appspaces_control` until then. The rename is in the application's migration `V2026.12.19.10.00__rename_appspace_directory_schema.sql`, which renames the schema and re-creates its functions, because function bodies name the schema literally. Applied migrations keep the old name in their text, so their checksums stay valid.
+- The name is configurable with `indeftly.appspace.directory.schema`. A new install that keeps the default needs no change. A database that was migrated under `appspaces_control` is renamed by the migration on its next start, and the property must then match.
+- Scripts take the name as the psql variable `directory_schema` (default `appspaces_directory`). Run them with `-v directory_schema=NAME` when the name is changed.
+
+| Name in older documents | Current name | Notes |
+|---|---|---|
+| `appspaces_control` | `appspaces_directory` | Renamed by migration `V2026.12.19.10.00`. The old name stays in applied migrations (before that version) and in the samples under `docs/resources/` (snapshots of 14 Dec 2026) |
+| `default` (slug) | `appspace000` | Renamed 18 Dec 2026 |
