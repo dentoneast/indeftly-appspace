@@ -46,7 +46,7 @@ public class AppspaceAutoConfiguration {
     public static final String ADMIN_UI_PROFILE = "indeftly.appspace.admin-ui.profile";
     /**
      * Name of the schema that holds the appspace registry, plan, membership and audit objects. Default
-     * {@link JdbcAppspaceAccessStore#DEFAULT_DIRECTORY_SCHEMA}. Must match the Flyway rename migration in the application.
+     * {@link JdbcAppspaceAccessStore#DEFAULT_DIRECTORY_SCHEMA}. Must match the Flyway placeholder appspaceDirectorySchema used by the rename migration in this module.
      */
     public static final String DIRECTORY_SCHEMA = "indeftly.appspace.directory.schema";
 

@@ -18,7 +18,7 @@ import org.springframework.jdbc.core.ResultSetExtractor;
  * <p>
  * The schema name is configurable (property {@code indeftly.appspace.directory.schema}, default
  * {@link #DEFAULT_DIRECTORY_SCHEMA}). It is validated before any SQL is built from it. The Flyway rename migration
- * applies the same name, so the two must agree.
+ * in this module (V2026.12.19.10.00) applies the same name, so the two must agree.
  * <p>
  * The unlocked-user check is not a query here. It comes from the {@link UnlockedUserCheck} port, so this class does not
  * depend on any application's user table.

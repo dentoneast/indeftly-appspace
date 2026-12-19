@@ -123,8 +123,9 @@ Exceptions to the naming rule: the Secman role `simple-superuser` (seed data in 
 
 ## Directory schema name
 
-- The schema is `appspaces_directory` (decided 18 Dec 2026). It was `appspaces_control` until then. The rename is in the application's migration `V2026.12.19.10.00__rename_appspace_directory_schema.sql`, which renames the schema and re-creates its functions, because function bodies name the schema literally. Applied migrations keep the old name in their text, so their checksums stay valid.
+- The schema is `appspaces_directory` (decided 18 Dec 2026). It was `appspaces_control` until then. The rename is in this module's migration `src/main/resources/db/appspace/POSTGRESQL/V2026.12.19.10.00__rename_appspace_directory_schema.sql`, which renames the schema and re-creates its functions, because function bodies name the schema literally. Applied migrations keep the old name in their text, so their checksums stay valid.
 - The name is configurable with `indeftly.appspace.directory.schema`. A new install that keeps the default needs no change. A database that was migrated under `appspaces_control` is renamed by the migration on its next start, and the property must then match.
+- The migration reads the Flyway placeholder `appspaceDirectorySchema`. The application sets it with `spring.flyway.placeholders.appspaceDirectorySchema=${indeftly.appspace.directory.schema}`. Any other consumer must set it too, or Flyway fails on the unresolved placeholder.
 - Scripts take the name as the psql variable `directory_schema` (default `appspaces_directory`). Run them with `-v directory_schema=NAME` when the name is changed.
 
 | Name in older documents | Current name | Notes |
