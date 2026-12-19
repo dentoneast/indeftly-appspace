@@ -60,7 +60,7 @@ public class AppspaceAutoConfiguration {
     static final String LEGACY_COOKIES_SECURE = "domainapp.cookies.secure";
 
     /**
-     * Requires a {@link UnlockedUserCheck} bean (provided by {@code indeftly-appspace-causeway-core} for Causeway and
+     * Requires a {@link UnlockedUserCheck} bean (provided by {@code indeftly-appspace-causeway-secman-core} for Causeway and
      * Secman), unless the application supplies its own {@link AppspaceAccessStore}. Startup fails otherwise, so no user
      * can be treated as unlocked by default.
      */
@@ -73,7 +73,7 @@ public class AppspaceAutoConfiguration {
         final UnlockedUserCheck check = unlockedUsers.getIfAvailable();
         if (check == null) {
             throw new IllegalStateException("No UnlockedUserCheck bean. Provide one, for example with"
-                    + " indeftly-appspace-causeway-core on a Causeway application, or supply your own AppspaceAccessStore.");
+                    + " indeftly-appspace-causeway-secman-core on a Causeway application, or supply your own AppspaceAccessStore.");
         }
         return new JdbcAppspaceAccessStore(dataSource, check, directorySchema);
     }

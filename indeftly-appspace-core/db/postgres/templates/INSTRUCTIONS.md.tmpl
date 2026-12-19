@@ -65,8 +65,8 @@ Run from this folder. Each step stops on the first error (`ON_ERROR_STOP`).
 | Remove expiry | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v valid_until=none -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
 | Set grace days | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v grace_days=30 -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
 | Suspend | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v status=SUSPENDED -f {{SCRIPTS_REL}}/appspace-plan-change.sql` |
-| Grant a member | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v username=NAME -v role=APPSPACE_MEMBER -f {{SCRIPTS_REL}}/membership-grant.sql` |
-| Revoke a member | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v username=NAME -v action=revoke -f {{SCRIPTS_REL}}/membership-grant.sql` |
+| Grant a member | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v username=NAME -v role=APPSPACE_MEMBER -f {{SECMAN_REL}}/membership-grant.sql` |
+| Revoke a member | `-v directory_schema={{DIRECTORY_SCHEMA}} -v slug={{SLUG}} -v username=NAME -v action=revoke -f {{SECMAN_REL}}/membership-grant.sql` |
 
 Changes take effect on the next request. No restart is needed.
 

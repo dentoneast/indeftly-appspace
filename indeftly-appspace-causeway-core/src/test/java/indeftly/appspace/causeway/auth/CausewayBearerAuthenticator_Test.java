@@ -6,65 +6,68 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Modifier;
-import java.lang.reflect.Proxy;
-import java.util.Arrays;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
 
 import org.apache.causeway.core.security.authentication.AuthenticationRequest;
-import org.apache.causeway.extensions.secman.applib.user.dom.ApplicationUserRepository;
-import org.apache.causeway.extensions.secman.applib.user.dom.ApplicationUserStatus;
-import org.apache.causeway.extensions.secman.jpa.user.dom.ApplicationUser;
 
 /**
- * Identity mapping (plan 4B, step 2): a verified subject maps to exactly one unlocked Secman user, matched by the
- * stored {@code username} with an exact, case-sensitive comparison.
+ * The authenticator opens an interaction for the username that the {@link BearerUserResolver} returns, and refuses
+ * when the resolver returns nothing. Exact matching and the lock check are tested with the Secman implementation, in
+ * {@code indeftly-appspace-causeway-secman-core}.
  */
 class CausewayBearerAuthenticator_Test {
 
     private static final String CODE = "validation-code";
 
     @Test
-    void unlockedUserIsMappedToItsStoredUsername() {
-        var authenticator = new CausewayBearerAuthenticator(repositoryWith(user("alice", ApplicationUserStatus.UNLOCKED)));
+    void mapsToTheUsernameTheResolverReturns() {
+        var authenticator = new CausewayBearerAuthenticator(subject -> Optional.of("alice"));
 
-        var context = authenticator.authenticate(new CausewayBearerAuthenticationRequest("alice"), CODE);
+        var context = authenticator.authenticate(new CausewayBearerAuthenticationRequest("sub-1"), CODE);
 
         assertEquals("alice", context.getUser().getName());
         assertEquals(CODE, context.getUser().getAuthenticationCode());
     }
 
     @Test
-    void lockedUserIsRefused() {
-        var authenticator = new CausewayBearerAuthenticator(repositoryWith(user("alice", ApplicationUserStatus.LOCKED)));
-
-        assertNull(authenticator.authenticate(new CausewayBearerAuthenticationRequest("alice"), CODE));
-    }
-
-    @Test
-    void subjectWithNoSecmanUserIsRefused() {
-        var authenticator = new CausewayBearerAuthenticator(repositoryWith(user("alice", ApplicationUserStatus.UNLOCKED)));
+    void refusesWhenTheResolverFindsNoUnlockedUser() {
+        var authenticator = new CausewayBearerAuthenticator(subject -> Optional.empty());
 
         assertNull(authenticator.authenticate(new CausewayBearerAuthenticationRequest("bob"), CODE));
     }
 
     @Test
-    void subjectIsMatchedExactlyNotByCase() {
-        var authenticator = new CausewayBearerAuthenticator(repositoryWith(user("alice", ApplicationUserStatus.UNLOCKED)));
+    void passesTheSubjectToTheResolverUnchanged() {
+        var seen = new AtomicReference<String>();
+        var authenticator = new CausewayBearerAuthenticator(subject -> {
+            seen.set(subject);
+            return Optional.empty();
+        });
 
-        assertNull(authenticator.authenticate(new CausewayBearerAuthenticationRequest("Alice"), CODE));
+        authenticator.authenticate(new CausewayBearerAuthenticationRequest("Alice"), CODE);
+
+        assertEquals("Alice", seen.get());
     }
 
     @Test
-    void nullNameIsRefused() {
-        var authenticator = new CausewayBearerAuthenticator(repositoryWith(user("alice", ApplicationUserStatus.UNLOCKED)));
+    void nullNameIsRefusedWithoutCallingTheResolver() {
+        var calls = new AtomicInteger();
+        var authenticator = new CausewayBearerAuthenticator(subject -> {
+            calls.incrementAndGet();
+            return Optional.of("alice");
+        });
 
         assertNull(authenticator.authenticate(new CausewayBearerAuthenticationRequest(null), CODE));
+        assertEquals(0, calls.get());
     }
 
     @Test
     void onlyBearerRequestsAreHandled() {
-        var authenticator = new CausewayBearerAuthenticator(repositoryWith());
+        var authenticator = new CausewayBearerAuthenticator(subject -> Optional.empty());
 
         assertTrue(authenticator.canAuthenticate(CausewayBearerAuthenticationRequest.class));
         assertFalse(authenticator.canAuthenticate(AuthenticationRequest.class));
@@ -78,28 +81,5 @@ class CausewayBearerAuthenticator_Test {
     void bridgeIsNotVisibleOutsideThePackage() {
         assertFalse(Modifier.isPublic(CausewayBearerAuthenticator.class.getModifiers()));
         assertFalse(Modifier.isPublic(CausewayBearerAuthenticationRequest.class.getModifiers()));
-    }
-
-    private static ApplicationUser user(final String username, final ApplicationUserStatus status) {
-        var user = new ApplicationUser();
-        user.setUsername(username);
-        user.setStatus(status);
-        return user;
-    }
-
-    /** Repository stub: {@code findByUsername} is an exact match over the given users; other methods are not used. */
-    private static ApplicationUserRepository repositoryWith(final ApplicationUser... users) {
-        return (ApplicationUserRepository) Proxy.newProxyInstance(
-                ApplicationUserRepository.class.getClassLoader(),
-                new Class<?>[] {ApplicationUserRepository.class},
-                (proxy, method, args) -> {
-                    if (method.getName().equals("findByUsername")) {
-                        var name = (String) args[0];
-                        return Arrays.stream(users)
-                                .filter(u -> u.getUsername().equals(name))
-                                .findFirst();
-                    }
-                    throw new UnsupportedOperationException(method.getName());
-                });
     }
 }

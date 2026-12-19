@@ -38,7 +38,7 @@ the class. Items marked "not assigned" are open decisions. See section 3.
 | Job role grant | `db/migration/POSTGRESQL/V2026.12.12.11.10__…sql` | `sql/V2026.12.12.11.10__…sql` | App (Flyway, this database) |
 | Appspace provisioning | `indeftly-appspace-core/db/postgres/appspace-provision.sql` | `sql/appspace-provision.sql` | Core (DB operations, moved 17 Dec 2026) |
 | Plan change | `indeftly-appspace-core/db/postgres/appspace-plan-change.sql` | `sql/appspace-plan-change.sql` | Core (DB operations, moved 17 Dec 2026) |
-| Membership grant | `indeftly-appspace-core/db/postgres/membership-grant.sql` | `sql/membership-grant.sql` | Core (DB operations, moved 17 Dec 2026) |
+| Membership grant | `indeftly-appspace-causeway-secman-core/db/postgres/membership-grant.sql` | `sql/membership-grant.sql` | Core (DB operations, moved 17 Dec 2026) |
 | Break-glass fix | `webapp/db/postgres/break-glass-fix.sql` | `sql/break-glass-fix.sql` | App (DB operations) |
 | Setup runner | `webapp/db/postgres/setup.sh` | `scripts/setup.sh` | App (DB operations) |
 | Per-appspace generator | `indeftly-appspace-core/db/postgres/appspace-generate.sh` | `scripts/appspace-generate.sh` | Core (DB operations, moved 17 Dec 2026) |

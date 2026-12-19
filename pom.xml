@@ -15,6 +15,7 @@
     <modules>
         <module>indeftly-appspace-core</module>
         <module>indeftly-appspace-causeway-core</module>
+        <module>indeftly-appspace-causeway-secman-core</module>
         <module>indeftly-appspace-eclipselink-core</module>
     </modules>
 
@@ -57,6 +58,11 @@
             <dependency>
                 <groupId>indeftly-appspace</groupId>
                 <artifactId>indeftly-appspace-causeway-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>indeftly-appspace</groupId>
+                <artifactId>indeftly-appspace-causeway-secman-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

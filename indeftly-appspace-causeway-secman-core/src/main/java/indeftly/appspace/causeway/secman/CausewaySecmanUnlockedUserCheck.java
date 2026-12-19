@@ -1,4 +1,4 @@
-package indeftly.appspace.causeway.access;
+package indeftly.appspace.causeway.secman;
 
 import org.springframework.jdbc.core.JdbcOperations;
 

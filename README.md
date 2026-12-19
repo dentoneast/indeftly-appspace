@@ -10,13 +10,14 @@ Shared appspace and bearer-auth libraries, extracted from `causeway-app-simplemu
 |---|---|---|---|
 | `indeftly-appspace-core` | `indeftly-appspace:indeftly-appspace-core` | `indeftly.appspace` | none (no Causeway, no EclipseLink) |
 | `indeftly-appspace-causeway-core` | `indeftly-appspace:indeftly-appspace-causeway-core` | `indeftly.appspace.causeway` | core |
+| `indeftly-appspace-causeway-secman-core` | `indeftly-appspace:indeftly-appspace-causeway-secman-core` | `indeftly.appspace.causeway.secman` | core, causeway-core |
 | `indeftly-appspace-eclipselink-core` | `indeftly-appspace:indeftly-appspace-eclipselink-core` | `indeftly.appspace.eclipselink` | core |
 
 The Causeway and EclipseLink modules do not depend on each other.
 
 ## Consumers
 
-`causeway-app-simplemultitenancy/webapp` depends on all three modules. The modules are auto-configured or loaded by
+`causeway-app-simplemultitenancy/webapp` depends on all four modules, including `indeftly-appspace-causeway-secman-core`. The modules are auto-configured or loaded by
 class name, so the webapp needs no copies of these classes.
 
 Requirements for an application:

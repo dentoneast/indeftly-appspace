@@ -2,7 +2,7 @@ package indeftly.appspace.access;
 
 /**
  * Port: whether the user is known to the application's user store and is unlocked. Core does not know which user store
- * that is. {@code indeftly-appspace-causeway-core} supplies the Secman implementation.
+ * that is. {@code indeftly-appspace-causeway-secman-core} supplies the Secman implementation.
  * <p>
  * {@link AppspaceAutoConfiguration} requires exactly one bean of this type, unless the application provides its own
  * {@link AppspaceAccessStore}. An implementation must fail closed: an unknown or locked user returns {@code false}.

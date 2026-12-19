@@ -7,13 +7,15 @@ import org.springframework.context.annotation.Import;
 
 import indeftly.appspace.AppspaceAutoConfiguration;
 import indeftly.appspace.causeway.access.CausewayAppspaceAuthorizorConfig;
-import indeftly.appspace.causeway.access.CausewayUnlockedUserConfig;
 import indeftly.appspace.causeway.admin.CausewayAdminAppspaceSelectionConfig;
 import indeftly.appspace.causeway.auth.CausewayBearerAuthenticatorConfig;
 import indeftly.appspace.causeway.job.CausewayJobConfig;
 
 /**
  * Registers the Causeway-bound appspace beans. An application that depends on this module receives them.
+ * <p>
+ * The Secman beans (the {@code BearerUserResolver} and the {@code UnlockedUserCheck}) are registered by
+ * {@code indeftly-appspace-causeway-secman-core}, which the application must also depend on.
  * <p>
  * The Secman password authenticator is not registered here. Secman's own {@code AuthenticatorSecman} is the only one,
  * because the webapp imports Secman's auto-configuration as a regular configuration, which ignores ordering.
@@ -30,7 +32,6 @@ import indeftly.appspace.causeway.job.CausewayJobConfig;
 @Import({
         CausewayBearerAuthenticatorConfig.class,
         CausewayAppspaceAuthorizorConfig.class,
-        CausewayUnlockedUserConfig.class,
         CausewayAdminAppspaceSelectionConfig.class,
         CausewayJobConfig.class })
 @ComponentScan("indeftly.appspace.causeway.context")

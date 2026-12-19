@@ -34,6 +34,8 @@ import org.apache.causeway.viewer.graphql.applib.auth.UserMementoProvider;
 
 import indeftly.appspace.access.AppspaceAccessStore;
 import indeftly.appspace.access.UnlockedUserCheck;
+import indeftly.appspace.causeway.auth.BearerUserResolver;
+import indeftly.appspace.causeway.secman.CausewaySecmanAutoConfiguration;
 import indeftly.appspace.job.JobInteraction;
 
 /**
@@ -43,7 +45,7 @@ import indeftly.appspace.job.JobInteraction;
 class CausewayAppspaceAutoConfiguration_Test {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(CausewayAppspaceAutoConfiguration.class))
+            .withConfiguration(AutoConfigurations.of(CausewayAppspaceAutoConfiguration.class, CausewaySecmanAutoConfiguration.class))
             .withBean(AppspaceAccessStore.class, () -> mock(AppspaceAccessStore.class))
             .withBean(DataSource.class, () -> mock(DataSource.class))
             .withBean(ApplicationUserRepository.class, () -> mock(ApplicationUserRepository.class))
@@ -56,6 +58,11 @@ class CausewayAppspaceAutoConfiguration_Test {
     @Test
     void exactlyOneUnlockedUserCheck() {
         runner.run(context -> assertEquals(1, context.getBeansOfType(UnlockedUserCheck.class).size()));
+    }
+
+    @Test
+    void exactlyOneBearerUserResolver() {
+        runner.run(context -> assertEquals(1, context.getBeansOfType(BearerUserResolver.class).size()));
     }
 
     /**

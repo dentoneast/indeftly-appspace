@@ -68,7 +68,7 @@ Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_
 
 ## Not in this module
 
-- Causeway-bound classes (Phase 3, `indeftly-appspace-causeway-core`), including `BearerTokenAuthenticationStrategy`,
+- Causeway-bound classes (Phase 3, `indeftly-appspace-causeway-core`; Secman adapters in `indeftly-appspace-causeway-secman-core`), including `BearerTokenAuthenticationStrategy`,
   `AdminAppspaceSelectPage`, `AdminAppspaceSelectionInitializer`, `CausewayJobInteraction` (job path, 15 Dec 2026), `GraphQlVerifiedUserInterceptor` (needs spring-graphql)
 - `AppspaceSessionListener` (Phase 4, `indeftly-appspace-eclipselink-core`)
 - Application-specific classes that stay in each application: `SampleJob`, `QuartzModule`,
@@ -77,7 +77,7 @@ Two bridge tests in the webapp (`AdminUiGateFilter_Test` and `BearerTokenFilter_
 ## Open items
 
 - Resolved (15 Dec 2026): `JdbcAppspaceAccessStore` no longer queries Secman's table. Its unlocked-user check comes from
-  the `UnlockedUserCheck` port, implemented in `indeftly-appspace-causeway-core`. Core's auto-configuration needs one
+  the `UnlockedUserCheck` port, implemented in `indeftly-appspace-causeway-secman-core`. Core's auto-configuration needs one
   `UnlockedUserCheck` bean, or the application's own `AppspaceAccessStore`, and fails at startup without either.
 - Resolved (15 Dec 2026): the `AdminUiGateFilter` profile name is configurable with `indeftly.appspace.admin-ui.profile`.
   The default is still `ADMIN_UI`, so existing deployments do not change.

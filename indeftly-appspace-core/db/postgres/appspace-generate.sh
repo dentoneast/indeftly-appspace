@@ -12,7 +12,8 @@
 #   manifest.json        inputs, generator revision, time and SHA-256 of each generated file
 #
 # The generated SQL calls the existing scripts (appspace-provision.sql, appspace-plan-change.sql,
-# membership-grant.sql) with \ir, so their logic is not copied. Templates are in ./templates/.
+# membership-grant.sql) with \ir, so their logic is not copied. Core templates are in ./templates/. The membership grant and
+# its templates are in indeftly-appspace-causeway-secman-core/db/postgres (override: INDEFTLY_SECMAN_DB_DIR).
 #
 # Usage:
 #   appspace-generate.sh [--slug appspace001] --display-name 'Acme Ltd' --plan STANDARD \
@@ -46,6 +47,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE_DIR="$SCRIPT_DIR/templates"
 
 die() { echo "appspace-generate: $*" >&2; exit 1; }
+
+# Membership grant (Secman-bound) and its two templates live in indeftly-appspace-causeway-secman-core (Secman split S3).
+SECMAN_DB_DIR="${INDEFTLY_SECMAN_DB_DIR:-$SCRIPT_DIR/../../../indeftly-appspace-causeway-secman-core/db/postgres}"
+[[ -f "$SECMAN_DB_DIR/membership-grant.sql" ]] \
+    || die "membership-grant.sql not found in $SECMAN_DB_DIR; set INDEFTLY_SECMAN_DB_DIR to indeftly-appspace-causeway-secman-core/db/postgres"
+SECMAN_DB_DIR="$(cd "$SECMAN_DB_DIR" && pwd)"
 
 usage() { sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
@@ -149,6 +156,7 @@ fi
 # Path from the output folder to this folder, for \ir in the generated files.
 SCRIPTS_REL="$(realpath -m --relative-to="$TARGET" "$SCRIPT_DIR")"
 [[ "$SCRIPTS_REL" == "" ]] && SCRIPTS_REL="."
+SECMAN_REL="$(realpath -m --relative-to="$TARGET" "$SECMAN_DB_DIR")"
 
 NOW_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
@@ -178,6 +186,7 @@ COMMON=(
     GENERATED_AT "$NOW_UTC"
     GENERATOR_REV "$GENERATOR_REV"
     SCRIPTS_REL "$SCRIPTS_REL"
+    SECMAN_REL "$SECMAN_REL"
     GRACE_DAYS_TEXT "$GRACE_DAYS_TEXT"
     VALID_UNTIL_TEXT "$VALID_UNTIL_TEXT"
     MEMBER_COUNT "${#MEMBER_USERS[@]}"
@@ -199,9 +208,9 @@ mkdir -p "$TARGET"
 
 render "$TEMPLATE_DIR/01-registry.sql.tmpl" "${COMMON[@]}" > "$TARGET/01-registry.sql"
 
-render "$TEMPLATE_DIR/02-memberships.sql.tmpl" "${COMMON[@]}" > "$TARGET/02-memberships.sql"
+render "$SECMAN_DB_DIR/templates/02-memberships.sql.tmpl" "${COMMON[@]}" > "$TARGET/02-memberships.sql"
 for i in "${!MEMBER_USERS[@]}"; do
-    render "$TEMPLATE_DIR/02-membership-block.sql.tmpl" "${COMMON[@]}" \
+    render "$SECMAN_DB_DIR/templates/02-membership-block.sql.tmpl" "${COMMON[@]}" \
         USERNAME "${MEMBER_USERS[$i]}" ROLE "${MEMBER_ROLES[$i]}" >> "$TARGET/02-memberships.sql"
 done
 if ((${#MEMBER_USERS[@]} == 0)); then
