@@ -24,6 +24,7 @@ import org.apache.causeway.applib.services.iactnlayer.InteractionService;
 import org.apache.causeway.applib.services.user.UserService;
 import org.apache.causeway.applib.services.xactn.TransactionalProcessor;
 import org.apache.causeway.core.security.authentication.Authenticator;
+import org.apache.causeway.core.security.authentication.manager.AuthenticationManager;
 import org.apache.causeway.core.security.authorization.Authorizor;
 import org.apache.causeway.core.security.authorization.manager.AuthorizorChooser;
 import org.apache.causeway.extensions.secman.applib.user.dom.ApplicationUserRepository;
@@ -49,6 +50,7 @@ class CausewayAppspaceAutoConfiguration_Test {
             .withBean(UserService.class, () -> mock(UserService.class))
             .withBean(InteractionService.class, () -> mock(InteractionService.class))
             .withBean(TransactionalProcessor.class, () -> mock(TransactionalProcessor.class))
+            .withBean(AuthenticationManager.class, () -> mock(AuthenticationManager.class))
             .withUserConfiguration(SecmanImport.class, SecmanStubs.class, CausewayDefaultsStub.class);
 
     @Test

@@ -25,6 +25,12 @@ import org.apache.causeway.viewer.restfulobjects.viewer.webmodule.auth.Authentic
  */
 public class CausewayBearerTokenAuthenticationStrategy extends AuthenticationStrategyAbstract {
 
+    /**
+     * Request attribute: the {@link UserMemento} that {@code AuthenticationManager} holds for this request. Read by
+     * {@link CausewayBearerSessionFilter}, which closes the session when the request ends.
+     */
+    static final String AUTHENTICATED_USER_ATTR = "auth.causewayUser";
+
     @Override
     public InteractionContext lookupValid(
             final HttpServletRequest httpServletRequest,
@@ -32,8 +38,13 @@ public class CausewayBearerTokenAuthenticationStrategy extends AuthenticationStr
 
         var verifiedUser = httpServletRequest.getAttribute(BearerTokenFilter.VERIFIED_USER_ATTR);
         if (verifiedUser instanceof String name) {
-            return getAuthenticationManager(httpServletRequest)
+            var interactionContext = getAuthenticationManager(httpServletRequest)
                     .authenticate(new CausewayBearerAuthenticationRequest(name));
+            if (interactionContext != null) {
+                // AuthenticationManager keeps an entry per authenticate() until closeSession(); record the user for it.
+                httpServletRequest.setAttribute(AUTHENTICATED_USER_ATTR, interactionContext.getUser());
+            }
+            return interactionContext;
         }
         return null;
     }
