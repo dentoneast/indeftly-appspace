@@ -106,7 +106,7 @@ manual provisioning rule (decided 12 Dec 2026).
 
 - `V2026.12.12.11.05__add_appusersm_jobrunner_secman_user.sql` (sample: `sql/`). Creates the Secman user
   `appusersm_jobrunner` (UNLOCKED, no password, so it cannot sign in interactively), the role `approlesm_jobrunner`,
-  and an `APPSPACE_MEMBER` membership in the `default` appspace only. It is idempotent.
+  and an `APPSPACE_MEMBER` membership in the default appspace only (slug `appspace000`; `default` before 18 Dec 2026). It is idempotent.
 - `V2026.12.12.11.10__grant_appusersm_jobrunner_list_simple_objects.sql` (sample: `sql/`). Grants one permission:
   `MEMBER VIEWING ALLOW` on `SimpleObjects#listAll`. Any further permission must be a new migration, one row at a time.
 
@@ -149,7 +149,7 @@ order of operations.
 | Script | Sample | Purpose | Notes |
 |---|---|---|---|
 | `setup.sh` | `scripts/setup.sh` | Runner for `01`–`04`: `init`, `grants`, `verify` | Reads `PG_MIGRATOR_PASSWORD` and `PG_RUNTIME_PASSWORD` from the environment. Passwords are not stored. `01-roles.sql` sets only the two application logins, never the admin login (18 Dec 2026). |
-| `appspace-provision.sql` | `sql/appspace-provision.sql` | Registers an appspace in `appspaces_control.appspace_registry` | Required: `slug`, `display_name`. Reserved slugs are refused. Slugs are never changed here. |
+| `appspace-provision.sql` | `sql/appspace-provision.sql` | Registers an appspace in `appspaces_control.appspace_registry` | Required: `slug`, `display_name`. Reserved slugs are refused, including `appspace000` (the default appspace, decided 18 Dec 2026). Slugs are never changed here. Slugs such as `appspace000` are names only: schema per appspace is a separate decision. |
 | `appspace-plan-change.sql` | `sql/appspace-plan-change.sql` | Changes plan, expiry, grace or status | Only the variables given are changed. |
 | `membership-grant.sql` | `sql/membership-grant.sql` | Grants or revokes a user's membership | Membership is checked on every request. |
 | `appspace-generate.sh` | `scripts/appspace-generate.sh` | Writes per-appspace scripts and instructions to `generated/<slug>/` | Calls the three scripts above with `\ir`. Output is git-ignored. Environment variable names only, never values. |

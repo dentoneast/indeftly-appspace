@@ -112,3 +112,9 @@ Naming rule: database roles use `approle_`; database logins use `appuser_`; Secm
 `appuser_auditor` (login) and `approle_auditor` (group role) keep their names.
 
 Exceptions to the naming rule: the Secman role `simple-superuser` (seed data in the webapp and `vehicle-passbook-parent`) and the test users `alice` and `sven` keep their names. Test evidence in `docs/test-evidence/` keeps the old names as recorded. Existing databases must be recreated, or have the jobrunner user and role renamed and `flyway repair` run, because migration checksums change.
+
+## Appspace slugs
+
+- The default appspace is `00000000-0000-0000-0000-000000000001` with the slug `appspace000` (decided 18 Dec 2026). Before that its slug was `default`. The application's migration `V2026.12.18.10.00` renames it. The UUID and `eclipselink.appspace.default-id` are unchanged.
+- Slugs such as `appspace000` and `appspace001` are names only. They do not select a schema. Schema per appspace is a separate decision and is not made. Every table stays in `simple`, and the registry stays in `appspaces_control`.
+- Reserved slugs are refused by `appspace-provision.sql` and `appspace-generate.sh`. The list includes `appspace000`.

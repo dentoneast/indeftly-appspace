@@ -66,3 +66,7 @@ Does not show:
 - `probe-output.txt`: output of the 17:13 run, with the `set_config` lines per request.
 - `pg-set-config-lines.txt`: Postgres log lines for the 17:11 run and app startup. This is not the source of the result table on its own.
 - `app-38080.log`, `app-startup-excerpt.txt`: app log and startup warnings.
+
+## Historical note (18 Dec 2026)
+
+The default appspace was then slugged `default`. It is now `appspace000` (migration `V2026.12.18.10.00`). The UUID `00000000-0000-0000-0000-000000000001` is unchanged, and the results above are unaffected. The logs and this README are kept as recorded.

@@ -70,7 +70,7 @@ done
 [[ -n "$SLUG" ]] || die "--slug is required"
 [[ "$SLUG" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] || die "slug must be lower-case letters, digits and hyphens (1-63, no leading or trailing hyphen)"
 case "$SLUG" in
-    www|api|admin|app|static|assets|login|logout|health|actuator|default)
+    www|api|admin|app|static|assets|login|logout|health|actuator|default|appspace000)
         die "slug \"$SLUG\" is reserved" ;;
 esac
 

@@ -40,7 +40,7 @@ DECLARE
     v_slug text := current_setting('provision.slug');
 BEGIN
     IF v_slug IN ('www', 'api', 'admin', 'app', 'static', 'assets', 'login', 'logout',
-                  'health', 'actuator', 'default') THEN
+                  'health', 'actuator', 'default', 'appspace000') THEN
         RAISE EXCEPTION 'slug "%" is reserved', v_slug;
     END IF;
 

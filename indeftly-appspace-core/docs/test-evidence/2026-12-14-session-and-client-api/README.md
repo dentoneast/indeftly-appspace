@@ -38,4 +38,8 @@ Notes:
 - `alice` in `bearer-cookie-test.sh` is a token subject with no user in the throwaway database. The 403 result
   therefore covers an unknown subject, not a user who exists with no membership.
 - The 30-minute default timeout on the default app was not waited out. The code now sets `server.servlet.session.timeout=15m`
-  (design B4). The re-run of the idle test on a 15-minute app is deferred; see the security document, section 11.
+  The re-run of the idle test on a 15-minute app is deferred; see the security document, section 11.
+
+## Historical note (18 Dec 2026)
+
+The default appspace was then slugged `default`, and it is now `appspace000` (migration `V2026.12.18.10.00`). The UUID `00000000-0000-0000-0000-000000000001` is unchanged. Slugs such as `appspace000` are names only and do not select a schema. The results and saved outputs are kept as recorded.
